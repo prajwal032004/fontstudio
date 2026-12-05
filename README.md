@@ -22,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="https://fontstudio-website.vercel.app"><b>🔗 Open Font Studio — fontstudio-website.vercel.app</b></a>
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#deploy-to-vercel">Deploy</a> ·
@@ -89,7 +93,7 @@ npx serve out
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_GITHUB_URL` | Repository URL for the GitHub / Star / Fork links (defaults to `github.com/prajwal032004/fontstudio`) |
-| `NEXT_PUBLIC_SITE_URL` | Your public domain (e.g. `https://fontstudio.vercel.app`) for canonical URLs and social cards. Defaults to the Vercel production URL |
+| `NEXT_PUBLIC_SITE_URL` | Override the public domain used for canonical URLs, sitemap and social cards (defaults to `https://fontstudio-website.vercel.app`) |
 | `NEXT_PUBLIC_AUTHOR_URL` | Link for the "Made by" credit |
 
 ### Brand images

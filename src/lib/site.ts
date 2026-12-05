@@ -2,13 +2,14 @@
  * Site-wide identity. Set NEXT_PUBLIC_SITE_URL to your public domain for canonical URLs and social cards. Set NEXT_PUBLIC_GITHUB_URL (e.g. in Vercel → Project →
  * Settings → Environment Variables) to point the GitHub links at your repo.
  */
+/** Public production URL — used for canonical links, Open Graph images, sitemap and robots. */
+export const PRODUCTION_URL = "https://fontstudio-website.vercel.app";
+
 function siteUrl() {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/+$/, "");
-  // provided automatically by Vercel at build time
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
-  if (vercel) return `https://${vercel}`;
-  return "http://localhost:3000";
+  // Always point search engines and social cards at production, even from preview deploys.
+  return PRODUCTION_URL;
 }
 
 export const SITE = {
