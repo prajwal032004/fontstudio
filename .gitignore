@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source copy of the brand font (the build uses src/app/fonts/brand-hand.woff2)
+/MyCustomFont.ttf
+/verify-output/
