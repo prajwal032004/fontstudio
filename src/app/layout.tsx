@@ -75,6 +75,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   formatDetection: { telephone: false, email: false, address: false },
+  verification: { google: "N5z16EW8tGD83J0Mc6vgz1sFqCllk7oVyvOQSNYjanU" },
   other: { "msapplication-TileColor": "#1a1a1d" },
 };
 
