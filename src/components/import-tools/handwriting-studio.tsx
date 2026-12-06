@@ -6,7 +6,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileUp,
   PenTool,
   Plus,
@@ -38,7 +37,8 @@ import {
   type TraceOptions,
 } from "@/lib/image-processing/vision";
 import { contoursToPathD } from "@/lib/svg-engine/path-data";
-import { cn, downloadBlob } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { TemplateGuide } from "./template-guide";
 import { EditLetterDialog, type EditableLetterData } from "@/components/glyphs/edit-letter-dialog";
 import { LivePreviewSidebar } from "@/components/glyphs/live-preview-sidebar";
 import { projectHref } from "@/components/layout/nav";
@@ -306,35 +306,6 @@ function HandwritingInner() {
     setLetterEdits({});
     setStep(1);
     toast.success("Sample sheet generated", "Ready for thresholding and segmentation.");
-  };
-
-  const handleDownloadTemplate = () => {
-    const c = document.createElement("canvas");
-    c.width = 1600;
-    c.height = 1000;
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, c.width, c.height);
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    ctx.strokeStyle = "#d4d4d8";
-    ctx.fillStyle = "#9ca3af";
-    ctx.font = "16px sans-serif";
-    const cols = 13;
-    const cellW = 112;
-    const cellH = 150;
-    const ox = 72;
-    const oy = 70;
-    Array.from(chars).forEach((ch, idx) => {
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      const x = ox + col * cellW;
-      const y = oy + row * cellH;
-      ctx.strokeRect(x, y, cellW - 10, cellH - 22);
-      ctx.fillText(ch, x + 6, y + 18);
-    });
-    c.toBlob((blob) => {
-      if (blob) downloadBlob(blob, "font-studio-handwriting-template.png", "image/png");
-    });
   };
 
   const runProcessing = useCallback(
@@ -703,23 +674,7 @@ function HandwritingInner() {
                   </Button>
                 </div>
               </div>
-              <div className="mt-6 grid gap-3 text-left sm:grid-cols-3">
-                {[
-                  ["White paper, dark pen", "A felt-tip or gel pen gives the cleanest outlines."],
-                  ["Space your letters", "Leave a gap so each character is found separately."],
-                  ["Flat, even light", "Avoid shadows and shoot straight from above."],
-                ].map(([t, d]) => (
-                  <div key={t} className="rounded-2xl border border-line bg-panel p-4 shadow-card">
-                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
-                      <Check className="size-3.5 text-success" /> {t}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-subtle">{d}</p>
-                  </div>
-                ))}
-              </div>
-              <button type="button" onClick={handleDownloadTemplate} className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
-                <Download className="size-3.5" /> Download a printable letter grid
-              </button>
+              <TemplateGuide className="mt-6 text-left" />
             </div>
           ) : step <= 2 ? (
             <div className="flex flex-col items-center gap-3">

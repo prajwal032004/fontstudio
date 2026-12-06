@@ -1,7 +1,8 @@
 "use client";
 
+import { downloadTemplate } from "@/components/import-tools/template-guide";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Check, ImagePlus, PenTool, ShieldCheck, Signature, Sparkles, UserX, Zap } from "lucide-react";
+import { ArrowRight, Check, FileDown, ImagePlus, PenTool, ShieldCheck, Signature, Sparkles, UserX, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -243,6 +244,9 @@ export function Hero({
             </button>
             <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
               <PenTool className="size-3.5" /> Draw from scratch
+            </button>
+            <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+              <FileDown className="size-3.5" /> Printable template
             </button>
           </p>
         </div>
