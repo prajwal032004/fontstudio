@@ -344,11 +344,9 @@ input[type="range"].fs-range::-moz-range-thumb {
   }
 }
 
-/* Handwritten brand display text. The brand face only covers a–z, so display
-   headings are set in lowercase to render entirely in the handwriting. */
+/* Handwritten brand display text (Studio Geometric: full A–Z, a–z, 0–9). */
 .display-hand {
   font-family: var(--font-hand), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  text-transform: lowercase;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.05;

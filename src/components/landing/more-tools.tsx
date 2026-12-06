@@ -59,7 +59,7 @@ export function MoreTools() {
           <Eyebrow>From the same maker</Eyebrow>
           <h2 className="font-editorial mt-4 text-[46px] text-fg sm:text-[64px]">
             More free tools{" "}
-            <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">by prajwal</span>
+            <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">by Prajwal</span>
           </h2>
           <p className="mt-3 text-base text-muted">Same promise as Font Studio: free, no login, and private — everything runs in your browser.</p>
         </Reveal>

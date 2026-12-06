@@ -14,17 +14,15 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 const editorial = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-editorial", display: "swap" });
 
 /**
- * Brand display face, drawn by the project author. It is used only to render
- * the site's own UI and is never offered as a download or loaded into the
- * editor. It contains lowercase a–z and space only, so `unicode-range` limits
- * it to those characters and everything else falls back to the UI font.
+ * Brand display face: "Studio Geometric", the author's own handwriting font
+ * (made with Font Studio). It renders the site's own UI only and is never
+ * offered as a download or loaded into the editor.
  */
 const brandHand = localFont({
   src: "./fonts/brand-hand.woff2",
   variable: "--font-hand",
   display: "swap",
   preload: true,
-  declarations: [{ prop: "unicode-range", value: "U+0020, U+0061-007A" }],
 });
 
 export const metadata: Metadata = {

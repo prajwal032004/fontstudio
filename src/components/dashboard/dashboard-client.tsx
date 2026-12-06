@@ -18,7 +18,6 @@ import { useProjectList } from "@/hooks/use-projects";
 import { createProject } from "@/lib/font-engine/project";
 import { buildSampleProject, SAMPLE_SPECS, type SampleSpec } from "@/lib/font-engine/sample-font";
 import { setPendingHandwritingFile } from "@/lib/image-processing/pending-sheet";
-import { generateSampleHandwritingSheet } from "@/lib/image-processing/vision";
 import { duplicateProject, exportProjectFile, importProjectFromFile, removeProject, renameProject } from "@/lib/storage/actions";
 import { saveProject } from "@/lib/storage/db";
 import { formatBytes, timeAgo } from "@/lib/utils";
@@ -143,13 +142,6 @@ function DashboardInner() {
     }
   };
 
-  const handleSampleSheet = async () => {
-    const canvas = generateSampleHandwritingSheet();
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-    if (!blob) return toast.error("Could not create the sample sheet");
-    await handleStartFromHandwriting(new File([blob], "Sample Handwriting.png", { type: "image/png" }));
-  };
-
   const handleOpenSample = async (spec: SampleSpec) => {
     setBusyKey(spec.key);
     try {
@@ -234,7 +226,6 @@ function DashboardInner() {
         busy={busyKey === "handwriting"}
         onUpload={() => sheetInputRef.current?.click()}
         onDropFile={(f) => void handleImportFiles(listOf(f))}
-        onSample={() => void handleSampleSheet()}
         onStudio={() => void handleStartFromHandwriting()}
         onNew={() => setNewOpen(true)}
       />

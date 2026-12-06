@@ -2,65 +2,14 @@
 
 import { useState } from "react";
 import { downloadTemplate, useFilledExample } from "@/components/import-tools/template-guide";
+import { CharacterPanel, SamplePreviewDialog } from "./sample-preview";
 import { ArrowRight, Check, FileDown, ImagePlus, PenTool, ShieldCheck, Signature, Sparkles, UserX, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Vector letter "a" with visible anchor points and handles, drawn on load. */
-function GlyphShowcase() {
-  // anchors and handles of a hand-tuned single-storey "a" (viewBox 0 0 320 320, y-down)
-  const bowl = "M214 168c-14-8-34-12-56-12-46 0-78 22-78 58 0 32 26 52 62 52 38 0 62-22 72-50";
-  const stem = "M214 266V140c0-40-28-62-70-62-32 0-56 14-66 38";
-  const handles: [number, number, number, number][] = [
-    [214, 168, 200, 160],
-    [158, 156, 112, 156],
-    [80, 214, 80, 246],
-    [142, 266, 180, 266],
-    [144, 78, 176, 78],
-    [78, 116, 86, 98],
-  ];
-  return (
-    <div className="relative size-full rounded-xl bg-canvas">
-      <svg viewBox="0 0 320 320" className="size-full" aria-label="Animated vector outline of the letter a">
-        {[
-          { y: 266, label: "baseline", c: "var(--guide-baseline)" },
-          { y: 78, label: "x-height", c: "var(--guide-xheight)" },
-          { y: 30, label: "ascender", c: "var(--guide-metric)" },
-        ].map((g) => (
-          <g key={g.label}>
-            <line x1="16" x2="304" y1={g.y} y2={g.y} stroke={g.c} strokeWidth="0.75" strokeDasharray={g.label === "baseline" ? undefined : "3 4"} />
-            <text x="302" y={g.y - 5} textAnchor="end" fontSize="9" fill={g.c} fontFamily="var(--font-jetbrains), monospace">
-              {g.label}
-            </text>
-          </g>
-        ))}
-        <line x1="56" x2="56" y1="20" y2="300" stroke="var(--guide-advance)" strokeWidth="0.6" strokeDasharray="2 4" />
-        <line x1="250" x2="250" y1="20" y2="300" stroke="var(--guide-advance)" strokeWidth="0.6" strokeDasharray="2 4" />
-        <path d={stem} fill="none" stroke="var(--glyph-fill)" strokeWidth="26" strokeLinecap="round" className="draw-path" style={{ ["--len" as string]: 520 }} />
-        <path d={bowl} fill="none" stroke="var(--glyph-fill)" strokeWidth="26" strokeLinecap="round" className="draw-path" style={{ ["--len" as string]: 520, animationDelay: "0.5s" }} />
-        <path d={stem} fill="none" stroke="var(--honey)" strokeWidth="1" />
-        <path d={bowl} fill="none" stroke="var(--honey)" strokeWidth="1" />
-        {handles.map(([x, y, hx, hy], i) => (
-          <g key={i} className="animate-fade-in" style={{ animationDelay: `${1.6 + i * 0.08}s`, animationFillMode: "both" }}>
-            <line x1={x} y1={y} x2={hx} y2={hy} stroke="var(--handle)" strokeWidth="0.9" />
-            <circle cx={hx} cy={hy} r="3.2" fill="var(--canvas-em)" stroke="var(--handle)" strokeWidth="1.2" />
-            <rect x={x - 4} y={y - 4} width="8" height="8" fill={i % 2 ? "var(--node-smooth)" : "var(--canvas-em)"} stroke="var(--node-corner)" strokeWidth="1.2" />
-          </g>
-        ))}
-      </svg>
-      <div className="absolute left-3 top-3 rounded-sm border border-line bg-panel px-2 py-1 font-mono text-[10px] text-muted shadow-card">
-        x <span className="text-fg">214</span> · y <span className="text-fg">168</span>
-      </div>
-      <div className="absolute bottom-3 right-3 rounded-sm border border-line bg-panel px-2 py-1 text-[10px] text-muted shadow-card">
-        <span className="text-success">●</span> 6 nodes · smooth
-      </div>
-    </div>
-  );
-}
-
 /** Live type tester rendered in the author's handwriting face. */
 function HandwritingTester() {
-  const [text, setText] = useState("hello there, this is my handwriting");
+  const [text, setText] = useState("Hello there! This is my handwriting.");
   return (
     <label className="group relative flex h-full min-w-0 cursor-text flex-col rounded-xl border border-line bg-panel p-5 transition-colors focus-within:border-accent-line">
       <span className="mb-2 flex items-center justify-between text-2xs font-medium uppercase tracking-[0.12em] text-subtle">
@@ -77,7 +26,7 @@ function HandwritingTester() {
         {text}
         <span className="caret ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-accent" />
       </span>
-      <span className="mt-3 text-xs text-subtle">This is a real font made with Font Studio — rendered live in your browser.</span>
+      <span className="mt-3 text-xs text-subtle">Studio Geometric: a real handwriting font made with Font Studio, rendered live. Preview only.</span>
       <input
         value={text}
         onChange={(e) => setText(e.target.value.slice(0, 80))}
@@ -109,7 +58,7 @@ function DeskComposition() {
 
       {/* annotation */}
       <div className="absolute -left-8 top-[12%] hidden -rotate-6 sm:block">
-        <p className="display-hand text-[22px] text-accent">your sheet</p>
+        <p className="display-hand text-[22px] text-accent">Your sheet</p>
         <svg viewBox="0 0 90 50" className="ml-8 mt-1 h-10 w-20 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M4 6c18 2 40 10 58 30" />
           <path d="M50 34l13 3-2-13" />
@@ -125,12 +74,12 @@ function DeskComposition() {
             <Check className="size-3" /> validated
           </span>
         </div>
-        <p className="display-hand mt-2 text-[64px] leading-none text-fg sm:text-[76px]">aa</p>
-        <p className="display-hand mt-1 text-xl text-muted">the quick brown fox</p>
+        <p className="display-hand mt-2 text-[64px] leading-none text-fg sm:text-[76px]">Aa</p>
+        <p className="display-hand mt-1 text-xl text-muted">The quick brown fox</p>
         <div className="rule-x-soft mt-3" />
         <p className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted">
-          <span>MyHand-Regular.ttf</span>
-          <span className="text-subtle">68 glyphs</span>
+          <span>Studio Geometric</span>
+          <span className="text-subtle">94 glyphs</span>
         </p>
       </div>
     </div>
@@ -140,21 +89,21 @@ function DeskComposition() {
 export function Hero({
   onUpload,
   onDropFile,
-  onSample,
   onStudio,
   onNew,
   busy,
 }: {
   onUpload: () => void;
   onDropFile?: (file: File) => void;
-  onSample?: () => void;
   onStudio: () => void;
   onNew: () => void;
   busy?: boolean;
 }) {
   const [over, setOver] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   return (
     <section className="relative overflow-hidden">
+      <SamplePreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} onMakeOwn={onUpload} />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         {/* masthead */}
         <div className="flex items-center justify-between gap-4 pt-8 text-[11px] font-medium uppercase tracking-[0.22em] text-subtle">
@@ -218,11 +167,9 @@ export function Hero({
                     Choose a photo
                     <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
                   </Button>
-                  {onSample && (
-                    <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-11 rounded-full px-4" onClick={onSample}>
-                      Sample
-                    </Button>
-                  )}
+                  <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-11 rounded-full px-4" onClick={() => setPreviewOpen(true)}>
+                    See a sample font
+                  </Button>
                 </div>
               </div>
             </div>
@@ -258,20 +205,18 @@ export function Hero({
             <span className="font-editorial text-2xl text-fg sm:text-3xl">
               <em>Fig. 1</em> — a real font, made here.
             </span>
-            <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-subtle sm:inline">Try typing</span>
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-subtle sm:inline">Type or click a letter</span>
           </figcaption>
           <div className="rounded-[22px] border border-line bg-raised p-2 shadow-float">
             <div className="flex items-center gap-1.5 px-3 pb-2 pt-1">
               <span className="size-2.5 rounded-full bg-line-strong" />
               <span className="size-2.5 rounded-full bg-line-strong" />
               <span className="size-2.5 rounded-full bg-line-strong" />
-              <span className="ml-3 font-mono text-[11px] text-subtle">font-studio / specimen / a</span>
+              <span className="ml-3 font-mono text-[11px] text-subtle">studio-geometric · preview</span>
             </div>
             <div className="grid gap-2 text-left md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <HandwritingTester />
-              <div className="aspect-square overflow-hidden rounded-xl border border-line md:aspect-auto">
-                <GlyphShowcase />
-              </div>
+              <CharacterPanel />
             </div>
           </div>
         </figure>

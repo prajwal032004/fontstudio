@@ -241,7 +241,7 @@ export function OpenSourceBand() {
               </a>
             </div>
             <p className="mt-10 text-sm text-muted">
-              Designed &amp; built by <span className="display-hand text-3xl text-fg">prajwal</span>
+              Designed &amp; built by <span className="display-hand text-3xl text-fg">Prajwal</span>
             </p>
           </div>
         </div>
