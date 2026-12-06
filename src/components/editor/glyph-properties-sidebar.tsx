@@ -13,7 +13,11 @@ import {
   FlipHorizontal2,
   FlipVertical2,
   ImagePlus,
+  Minimize2,
+  Maximize2,
+  RotateCcw,
   RotateCw,
+  Sparkles,
   Trash2,
   Wand2,
 } from "lucide-react";
@@ -55,6 +59,7 @@ export function GlyphPropertiesSidebar() {
   const selection = useEditor((s) => s.selection);
   const clipboard = useEditor((s) => s.clipboard);
   const setEditor = useEditor((s) => s.set);
+  const advanced = useEditor((s) => s.advanced);
 
   const [scalePct, setScalePct] = useState(100);
   const [rotDeg, setRotDeg] = useState(0);
@@ -156,6 +161,105 @@ export function GlyphPropertiesSidebar() {
         </div>
       </div>
 
+      {!advanced && (
+        <div className="flex flex-col gap-5 p-3">
+          {/* Spacing */}
+          <section className="flex flex-col gap-2">
+            <SectionTitle>Space around the letter</SectionTitle>
+            <div className="grid grid-cols-2 gap-1.5">
+              <NumberField
+                label="Left"
+                title="Space before the letter"
+                value={hasBox ? Math.round(lsb) : 0}
+                disabled={!hasBox}
+                onChange={(v) =>
+                  updateGlyph(glyph.id, (g) => setLeftSideBearing(g, v, true), "Left space", { coalesceKey: `lsb:${glyph.id}` })
+                }
+              />
+              <NumberField
+                label="Right"
+                title="Space after the letter"
+                value={hasBox ? Math.round(rsb) : glyph.advanceWidth}
+                disabled={!hasBox}
+                onChange={(v) =>
+                  updateGlyph(glyph.id, (g) => setRightSideBearing(g, v), "Right space", { coalesceKey: `rsb:${glyph.id}` })
+                }
+              />
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<AlignCenterHorizontal className="size-3.5" />}
+              disabled={!hasBox}
+              onClick={() => updateGlyph(glyph.id, centerGlyph, "Center glyph")}
+            >
+              Even out spacing
+            </Button>
+          </section>
+
+          {/* One-click adjustments */}
+          <section className="flex flex-col gap-2">
+            <SectionTitle>Adjust</SectionTitle>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(
+                [
+                  { label: "Smaller", icon: Minimize2, run: () => applyContours((cs) => transformContoursAround(cs, "scale", 0.95), "Make smaller") },
+                  { label: "Bigger", icon: Maximize2, run: () => applyContours((cs) => transformContoursAround(cs, "scale", 1.05), "Make bigger") },
+                  { label: "Tilt left", icon: RotateCcw, run: () => applyContours((cs) => transformContoursAround(cs, "rotate", 5), "Tilt left") },
+                  { label: "Tilt right", icon: RotateCw, run: () => applyContours((cs) => transformContoursAround(cs, "rotate", -5), "Tilt right") },
+                  { label: "Flip ↔", icon: FlipHorizontal2, run: () => applyContours((cs) => transformContoursAround(cs, "flipH"), "Flip horizontal") },
+                  { label: "Flip ↕", icon: FlipVertical2, run: () => applyContours((cs) => transformContoursAround(cs, "flipV"), "Flip vertical") },
+                ] as const
+              ).map((a) => (
+                <Button key={a.label} size="sm" variant="secondary" disabled={!hasBox} icon={<a.icon className="size-3.5" />} onClick={a.run}>
+                  {a.label}
+                </Button>
+              ))}
+            </div>
+          </section>
+
+          {/* Fix */}
+          <section className="flex flex-col gap-2">
+            <SectionTitle>Fix</SectionTitle>
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<Sparkles className="size-3.5" />}
+              disabled={!glyph.contours.length}
+              onClick={() => {
+                applyContours((cs) => correctDirections(cs.length > 1 ? removeOverlaps(cs) : cs, true), "Clean up outline");
+                toast.success("Outline cleaned up");
+              }}
+            >
+              Clean up outline
+            </Button>
+            <p className="text-2xs leading-relaxed text-subtle">Merges overlapping strokes and fixes holes (like the inside of o, a, e).</p>
+          </section>
+
+          <section className="flex flex-col gap-1.5 border-t border-line pt-3">
+            <div className="grid grid-cols-2 gap-1.5">
+              <Button
+                size="sm"
+                variant="danger"
+                icon={<Eraser className="size-3.5" />}
+                disabled={!glyph.contours.length}
+                onClick={() => {
+                  updateGlyph(glyph.id, (g) => touch(g, { contours: [] }), "Clear glyph");
+                  setEditor({ selection: [] });
+                }}
+              >
+                Clear letter
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setEditor({ advanced: true })}>
+                More options…
+              </Button>
+            </div>
+            <p className="text-2xs text-subtle">Tip: drag points with Edit, draw with Brush. Ctrl+Z undoes anything.</p>
+          </section>
+        </div>
+      )}
+
+      {advanced && (
       <div className="flex flex-col gap-4 p-3">
         {/* Metrics & positioning */}
         <section className="flex flex-col gap-2">
@@ -506,6 +610,7 @@ export function GlyphPropertiesSidebar() {
           </Button>
         </section>
       </div>
+      )}
 
       <Dialog
         open={dupOpen}

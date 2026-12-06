@@ -54,8 +54,12 @@ export function GlyphLibrarySidebar({ onSelectGlyph }: { onSelectGlyph?: () => v
   const mutate = useProject((s) => s.mutate);
   const activeGlyphId = useEditor((s) => s.activeGlyphId);
   const setActiveGlyph = useEditor((s) => s.setActiveGlyph);
-  const categoryFilter = useEditor((s) => s.categoryFilter);
-  const statusFilter = useEditor((s) => s.statusFilter);
+  const advanced = useEditor((s) => s.advanced);
+  const storedCategory = useEditor((s) => s.categoryFilter);
+  const storedStatus = useEditor((s) => s.statusFilter);
+  // simple mode hides the filters, so it never applies them either
+  const categoryFilter = advanced ? storedCategory : "all";
+  const statusFilter = advanced ? storedStatus : "all";
   const search = useEditor((s) => s.search);
   const multiSelected = useEditor((s) => s.multiSelected);
   const setEditor = useEditor((s) => s.set);
@@ -219,11 +223,12 @@ export function GlyphLibrarySidebar({ onSelectGlyph }: { onSelectGlyph?: () => v
           <Input
             value={search}
             onChange={(e) => setEditor({ search: e.target.value })}
-            placeholder="Search A, uni0041, 0041…"
+            placeholder={advanced ? "Search A, uni0041, 0041…" : "Find a letter…"}
             aria-label="Search glyphs"
             className="h-7 pl-7 text-xs"
           />
         </div>
+        {advanced && (
         <div className="grid grid-cols-2 gap-1.5">
           <Select
             aria-label="Filter by category"
@@ -249,6 +254,7 @@ export function GlyphLibrarySidebar({ onSelectGlyph }: { onSelectGlyph?: () => v
             <option value="edited">Edited</option>
           </Select>
         </div>
+        )}
       </div>
 
       {bulkMode && (

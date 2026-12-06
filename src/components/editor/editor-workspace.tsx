@@ -45,7 +45,7 @@ import { touch, translateContours } from "@/lib/font-engine/glyph-ops";
 import { projectHref } from "@/components/layout/nav";
 import { ProjectRoute } from "@/components/layout/project-shell";
 import { Button, IconButton } from "@/components/ui/button";
-import { Slider, Switch } from "@/components/ui/fields";
+import { Segmented, Slider, Switch } from "@/components/ui/fields";
 import { BrowserOnly } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
 import { clamp, isTypingTarget, modKey } from "@/lib/utils";
@@ -54,16 +54,18 @@ import { GlyphPropertiesSidebar } from "./glyph-properties-sidebar";
 import { PreviewDrawer } from "./preview-drawer";
 import { VectorCanvas } from "./vector-canvas";
 
-const TOOLS: { id: Tool; label: string; key: string; icon: typeof MousePointer2 }[] = [
-  { id: "select", label: "Select & edit nodes", key: "V", icon: MousePointer2 },
-  { id: "transform", label: "Transform", key: "T", icon: Scaling },
-  { id: "pen", label: "Pen (Bézier)", key: "P", icon: PenTool },
-  { id: "brush", label: "Freehand brush", key: "B", icon: Brush },
-  { id: "line", label: "Line", key: "L", icon: Slash },
-  { id: "rect", label: "Rectangle", key: "R", icon: RectangleHorizontal },
-  { id: "ellipse", label: "Ellipse", key: "E", icon: Circle },
-  { id: "hand", label: "Hand (pan)", key: "H", icon: Hand },
+const TOOLS: { id: Tool; label: string; short: string; key: string; icon: typeof MousePointer2; simple?: boolean }[] = [
+  { id: "select", label: "Select & edit points", short: "Edit", key: "V", icon: MousePointer2, simple: true },
+  { id: "transform", label: "Transform", short: "Transform", key: "T", icon: Scaling },
+  { id: "pen", label: "Pen (Bézier)", short: "Pen", key: "P", icon: PenTool, simple: true },
+  { id: "brush", label: "Freehand brush", short: "Brush", key: "B", icon: Brush, simple: true },
+  { id: "line", label: "Line", short: "Line", key: "L", icon: Slash },
+  { id: "rect", label: "Rectangle", short: "Rectangle", key: "R", icon: RectangleHorizontal },
+  { id: "ellipse", label: "Ellipse", short: "Ellipse", key: "E", icon: Circle },
+  { id: "hand", label: "Hand (pan)", short: "Move view", key: "H", icon: Hand, simple: true },
 ];
+
+const isSimpleTool = (t: Tool) => TOOLS.some((x) => x.id === t && x.simple);
 
 function EditorContent() {
   const project = useProject((s) => s.project);
@@ -86,6 +88,8 @@ function EditorContent() {
   const previewOpen = useEditor((s) => s.previewOpen);
   const brushSize = useEditor((s) => s.brushSize);
   const brushPressure = useEditor((s) => s.brushPressure);
+  const advanced = useEditor((s) => s.advanced);
+  const visibleTools = advanced ? TOOLS : TOOLS.filter((t) => t.simple);
   const setEditor = useEditor((s) => s.set);
   const setActiveGlyph = useEditor((s) => s.setActiveGlyph);
   const setTool = useEditor((s) => s.setTool);
@@ -213,7 +217,7 @@ function EditorContent() {
         e: "ellipse",
         h: "hand",
       };
-      if (toolByKey[k]) {
+      if (toolByKey[k] && (advanced || isSimpleTool(toolByKey[k]))) {
         setTool(toolByKey[k]);
         return;
       }
@@ -272,7 +276,11 @@ function EditorContent() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGlyph, activeGlyphId, project, selection, clipboard, showGrid, showFill, view, settings.nudge, settings.bigNudge]);
+  }, [activeGlyph, activeGlyphId, project, selection, clipboard, showGrid, showFill, view, settings.nudge, settings.bigNudge, advanced]);
+
+  const setMode = (adv: boolean) => {
+    setEditor(adv ? { advanced: true } : { advanced: false, ...(isSimpleTool(tool) ? {} : { tool: "select" as Tool }) });
+  };
 
   const convertSelectedNodes = (mode: "smooth" | "corner") => {
     if (!activeGlyph || !selection.length) return;
@@ -331,6 +339,30 @@ function EditorContent() {
           <div className="mx-1 h-4 w-px bg-line" />
 
           {/* Drawing Tools */}
+          {!advanced ? (
+            <div className="hidden items-center gap-1 sm:flex">
+              {visibleTools.map((t) => {
+                const Icon = t.icon;
+                const on = tool === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    title={`${t.label} (${t.key})`}
+                    aria-pressed={on}
+                    onClick={() => setTool(t.id)}
+                    className={
+                      "inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors [&_svg]:size-3.5 " +
+                      (on ? "bg-primary text-on-primary" : "text-muted hover:bg-hover hover:text-fg")
+                    }
+                  >
+                    <Icon />
+                    {t.short}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
           <div className="hidden items-center gap-0.5 sm:flex">
             {TOOLS.map((t) => {
               const Icon = t.icon;
@@ -348,6 +380,7 @@ function EditorContent() {
               );
             })}
           </div>
+          )}
 
           <div className="mx-1 hidden h-4 w-px bg-line sm:block" />
 
@@ -361,19 +394,21 @@ function EditorContent() {
                 </div>
                 <span className="w-8 font-mono text-2xs text-muted">{brushSize}</span>
               </div>
-              <Switch checked={brushPressure} onChange={(v) => setEditor({ brushPressure: v })} label="Pressure" />
+              {advanced && <Switch checked={brushPressure} onChange={(v) => setEditor({ brushPressure: v })} label="Pressure" />}
             </div>
           )}
 
           {tool === "select" && selection.length > 0 && (
             <div className="flex items-center gap-1">
-              <span className="px-1 font-mono text-2xs text-accent-strong">{selection.length} pt</span>
+              <span className="px-1 font-mono text-2xs text-accent-strong">{selection.length} selected</span>
               <Button size="xs" variant="ghost" icon={<Spline className="size-3" />} onClick={() => convertSelectedNodes("smooth")}>
                 Smooth
               </Button>
-              <Button size="xs" variant="ghost" onClick={() => convertSelectedNodes("corner")}>
-                Corner
-              </Button>
+              {advanced && (
+                <Button size="xs" variant="ghost" onClick={() => convertSelectedNodes("corner")}>
+                  Corner
+                </Button>
+              )}
               <IconButton label="Delete selected" shortcut="Del" size="sm" onClick={deleteSelection}>
                 <Trash2 className="text-danger" />
               </IconButton>
@@ -381,6 +416,8 @@ function EditorContent() {
           )}
 
           <div className="ml-auto flex items-center gap-0.5">
+            {advanced && (
+            <>
             <IconButton label="Grid" shortcut="G" size="sm" active={showGrid} onClick={() => setEditor({ showGrid: !showGrid })}>
               <Grid />
             </IconButton>
@@ -403,6 +440,8 @@ function EditorContent() {
             </IconButton>
 
             <div className="mx-1 h-4 w-px bg-line" />
+            </>
+            )}
 
             <IconButton label="Zoom out" shortcut="-" size="sm" onClick={() => setEditor({ view: { ...view, zoom: clamp(view.zoom / 1.2, 0.05, 8) } })}>
               <ZoomOut />
@@ -424,6 +463,16 @@ function EditorContent() {
 
             <div className="mx-1 h-4 w-px bg-line" />
 
+            <Segmented
+              size="sm"
+              value={advanced ? "advanced" : "simple"}
+              onChange={(v) => setMode(v === "advanced")}
+              options={[
+                { value: "simple", label: "Simple", title: "Only the essentials" },
+                { value: "advanced", label: "Advanced", title: "Every pro tool and setting" },
+              ]}
+            />
+
             <IconButton label="Toggle properties panel" size="sm" active={rightOpen} onClick={() => setEditor({ rightOpen: !rightOpen })}>
               <PanelRight />
             </IconButton>
@@ -437,7 +486,7 @@ function EditorContent() {
 
         {/* Mobile Bottom Tool Dock */}
         <div className="flex items-center justify-around border-t border-line bg-panel px-2 py-1.5 sm:hidden">
-          {TOOLS.slice(0, 6).map((t) => {
+          {visibleTools.slice(0, 6).map((t) => {
             const Icon = t.icon;
             return (
               <IconButton key={t.id} label={t.label} size="md" active={tool === t.id} onClick={() => setTool(t.id)}>

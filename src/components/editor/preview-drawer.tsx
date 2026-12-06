@@ -18,6 +18,7 @@ export function PreviewDrawer() {
   const preview = useEditor((s) => s.preview);
   const setEditor = useEditor((s) => s.set);
   const setPreview = useEditor((s) => s.setPreview);
+  const advanced = useEditor((s) => s.advanced);
 
   const family = usePreviewFont((s) => s.family);
   const building = usePreviewFont((s) => s.building);
@@ -55,7 +56,7 @@ export function PreviewDrawer() {
 
       {previewOpen && (
         <div className="flex flex-col gap-2 border-t border-line p-2.5">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className={advanced ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-center gap-3 [&>*:not(:first-child)]:hidden"}>
             <div className="w-32">
               <Slider
                 label="Size"

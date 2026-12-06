@@ -48,6 +48,9 @@ interface EditorStore {
   brushPressure: boolean;
   strokeWidth: number;
 
+  /** Advanced mode shows every pro tool; simple mode keeps the essentials. */
+  advanced: boolean;
+
   leftOpen: boolean;
   rightOpen: boolean;
   previewOpen: boolean;
@@ -90,6 +93,8 @@ export const useEditor = create<EditorStore>()(
       brushSmoothing: 0.5,
       brushPressure: true,
       strokeWidth: 70,
+
+      advanced: false,
 
       leftOpen: true,
       rightOpen: true,
@@ -135,6 +140,7 @@ export const useEditor = create<EditorStore>()(
         strokeWidth: s.strokeWidth,
         previewOpen: s.previewOpen,
         preview: s.preview,
+        advanced: s.advanced,
       }),
     },
   ),
