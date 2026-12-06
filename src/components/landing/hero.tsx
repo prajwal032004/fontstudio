@@ -61,12 +61,18 @@ function GlyphShowcase() {
 function HandwritingTester() {
   const [text, setText] = useState("hello there, this is my handwriting");
   return (
-    <label className="group relative flex h-full cursor-text flex-col rounded-xl border border-line bg-panel p-5 transition-colors focus-within:border-accent-line">
+    <label className="group relative flex h-full min-w-0 cursor-text flex-col rounded-xl border border-line bg-panel p-5 transition-colors focus-within:border-accent-line">
       <span className="mb-2 flex items-center justify-between text-2xs font-medium uppercase tracking-[0.12em] text-subtle">
         <span>Try it · type anything</span>
-        <span className="font-mono normal-case tracking-normal">a–z</span>
+        <span className="font-mono normal-case tracking-normal">{text.length}/80</span>
       </span>
-      <span className="display-hand block min-h-[2.4em] flex-1 break-words text-[32px] leading-snug text-fg sm:text-[40px]" aria-hidden>
+      <span
+        className={cn(
+          "display-hand block min-h-[2.4em] min-w-0 flex-1 leading-snug text-fg transition-[font-size] duration-200 [overflow-wrap:anywhere]",
+          text.length > 56 ? "text-[24px] sm:text-[28px]" : text.length > 32 ? "text-[28px] sm:text-[34px]" : "text-[32px] sm:text-[40px]",
+        )}
+        aria-hidden
+      >
         {text}
         <span className="caret ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-accent" />
       </span>
@@ -257,7 +263,7 @@ export function Hero({
               <span className="size-2.5 rounded-full bg-line-strong" />
               <span className="ml-3 font-mono text-[11px] text-subtle">font-studio / editor / a</span>
             </div>
-            <div className="grid gap-2 md:grid-cols-[1.3fr_1fr]">
+            <div className="grid gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <HandwritingTester />
               <div className="aspect-square overflow-hidden rounded-xl border border-line md:aspect-auto">
                 <GlyphShowcase />
