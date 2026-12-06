@@ -10,7 +10,7 @@ function SectionHeading({ eyebrow, title, accent, children }: { eyebrow: string;
   return (
     <Reveal className="mx-auto mb-14 max-w-2xl text-center">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="font-display-sans mt-4 text-[36px] text-fg sm:text-[48px]">
+      <h2 className="font-editorial mt-4 text-[48px] text-fg sm:text-[68px]">
         {title}{" "}
         {accent && <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">{accent}</span>}
       </h2>
@@ -173,25 +173,27 @@ export function Features() {
 }
 
 const STEPS: { n: string; title: string; body: string; tone: Tone }[] = [
-  { n: "1", title: "write", body: "Write your letters on white paper with a dark pen, then take a photo or scan it.", tone: "butter" },
-  { n: "2", title: "detect", body: "The studio cleans the image and boxes every character. Adjust any box you like.", tone: "blue" },
-  { n: "3", title: "confirm", body: "Type the characters line by line so each shape is mapped to the right letter.", tone: "lilac" },
-  { n: "4", title: "download", body: "Tweak spacing and curves, preview it, then export an installable font.", tone: "mint" },
+  { n: "I", title: "write", body: "Write your letters on white paper with a dark pen, then take a photo or scan it.", tone: "butter" },
+  { n: "II", title: "detect", body: "The studio cleans the image and boxes every character. Adjust any box you like.", tone: "blue" },
+  { n: "III", title: "confirm", body: "Type the characters line by line so each shape is mapped to the right letter.", tone: "lilac" },
+  { n: "IV", title: "download", body: "Tweak spacing and curves, preview it, then export an installable font.", tone: "mint" },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-20 border-y border-line bg-raised px-4 py-24 sm:px-6">
+    <section id="how" className="ruled scroll-mt-20 border-y border-line bg-raised px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow="How it works" title="Four steps to" accent="your own font" />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 90}>
-              <div className={cn("flex h-full flex-col rounded-2xl border p-6 shadow-card", TONE[s.tone])}>
-                <span className="flex size-8 items-center justify-center rounded-full bg-panel font-mono text-sm font-semibold text-fg shadow-card">
-                  {s.n}
-                </span>
-                <h3 className="display-hand mt-6 text-4xl text-fg">{s.title}</h3>
+              <div
+                className={cn("relative flex h-full flex-col rounded-md border p-6 pt-8 shadow-float transition-transform duration-500 hover:rotate-0", TONE[s.tone])}
+                style={{ transform: `rotate(${[-1.6, 1.2, -0.8, 1.6][i]}deg)` }}
+              >
+                <span className="tape -top-3 left-1/2 h-6 w-24 -translate-x-1/2" style={{ transform: `translateX(-50%) rotate(${[3, -4, 2, -3][i]}deg)` }} />
+                <span className="font-editorial text-5xl italic text-fg/80">{s.n}.</span>
+                <h3 className="display-hand mt-4 text-4xl text-fg">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
               </div>
             </Reveal>
@@ -212,7 +214,7 @@ export function OpenSourceBand() {
             <span className="inline-flex items-center gap-2 rounded-full border border-honey bg-panel px-3 py-1 text-xs font-medium text-accent shadow-card">
               <GithubIcon className="size-3.5" /> {SITE.license} licensed · free forever
             </span>
-            <h2 className="font-display-sans mx-auto mt-6 max-w-3xl text-[36px] text-fg sm:text-[56px]">
+            <h2 className="font-editorial mx-auto mt-6 max-w-3xl text-[50px] text-fg sm:text-[76px]">
               Built in the open,{" "}
               <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">for everyone</span>
             </h2>

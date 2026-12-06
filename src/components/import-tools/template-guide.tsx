@@ -31,7 +31,7 @@ export function printTemplate() {
 }
 
 /** Renders the template filled in with the site's handwriting, as an on-page example only. */
-function useFilledExample(): string | null {
+export function useFilledExample(): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;

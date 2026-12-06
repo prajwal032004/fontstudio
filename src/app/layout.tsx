@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/toast";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { SITE } from "@/lib/site";
@@ -10,6 +10,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 /** Numbers, code and coordinates (Google Fonts, SIL OFL). */
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+/** Editorial display serif for landing headlines (SIL OFL). */
+const editorial = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-editorial", display: "swap" });
 
 /**
  * Brand display face, drawn by the project author. It is used only to render
@@ -94,7 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${brandHand.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${brandHand.variable} ${inter.variable} ${jetbrains.variable} ${editorial.variable} h-full antialiased`}
     >
       <head>
         {/* Applies the saved light/dark theme before first paint (no flash). */}

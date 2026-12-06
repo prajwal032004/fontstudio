@@ -58,9 +58,10 @@ export function Reveal({
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-2xs font-medium uppercase tracking-[0.14em] text-accent", className)}>
-      <span className="h-px w-5 bg-accent/60" />
+    <span className={cn("inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.24em] text-accent", className)}>
+      <span className="h-px w-8 bg-accent/50" />
       {children}
+      <span className="h-px w-8 bg-accent/50" />
     </span>
   );
 }

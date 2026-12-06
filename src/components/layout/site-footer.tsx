@@ -71,7 +71,7 @@ export function SiteFooter() {
           </div>
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h3 className="text-sm font-semibold text-fg">{col.title}</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-fg">{col.title}</h3>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
@@ -93,8 +93,8 @@ export function SiteFooter() {
         </div>
 
         {/* oversized wordmark */}
-        <div aria-hidden className="display-hand pointer-events-none mt-16 select-none whitespace-nowrap text-center text-[17vw] leading-[0.9] text-fg/[0.05] lg:text-[190px]">
-          font studio
+        <div aria-hidden className="font-editorial pointer-events-none mt-16 select-none whitespace-nowrap text-center text-[19vw] italic leading-[0.85] text-fg/[0.07] lg:text-[220px]">
+          Font Studio
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 text-xs text-subtle sm:flex-row">

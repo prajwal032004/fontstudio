@@ -1,7 +1,7 @@
 "use client";
 
-import { downloadTemplate } from "@/components/import-tools/template-guide";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { downloadTemplate, useFilledExample } from "@/components/import-tools/template-guide";
 import { ArrowRight, Check, FileDown, ImagePlus, PenTool, ShieldCheck, Signature, Sparkles, UserX, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -90,22 +90,48 @@ function HandwritingTester() {
   );
 }
 
-/** Pastel sticky note that floats beside the hero headline. */
-function Note({ className, tone, children, rotate = 0, delay = 0 }: { className?: string; tone: "butter" | "blue" | "lilac" | "mint"; children: ReactNode; rotate?: number; delay?: number }) {
-  const tones = {
-    butter: "bg-butter border-honey",
-    blue: "bg-note-blue border-note-blue-edge",
-    lilac: "bg-note-lilac border-note-lilac-edge",
-    mint: "bg-note-mint border-note-mint-edge",
-  } as const;
+/** Taped-down sheet of handwriting plus the font file it becomes. */
+function DeskComposition() {
+  const example = useFilledExample();
   return (
-    <div
-      aria-hidden
-      className={cn("pointer-events-none absolute hidden xl:block", className)}
-      style={{ transform: `rotate(${rotate}deg)` }}
-    >
-      <div className={cn("float-y rounded-2xl border p-4 shadow-float", tones[tone])} style={{ animationDelay: `${delay}s` }}>
-        {children}
+    <div aria-hidden className="relative mx-auto aspect-[4/4.4] w-full max-w-[480px] select-none">
+      {/* the sheet */}
+      <div className="paper-sheet absolute left-[17%] top-[2%] w-[70%] rotate-[3.5deg] rounded-[3px] p-2 transition-transform duration-700 hover:rotate-[1.5deg]">
+        <span className="tape -left-8 top-5 -rotate-[38deg]" />
+        <span className="tape -right-9 bottom-10 -rotate-[32deg]" />
+        {example ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={example} alt="" className="block w-full" />
+        ) : (
+          <div className="aspect-[210/297] w-full animate-pulse bg-[#f6f1e6]" />
+        )}
+      </div>
+
+      {/* annotation */}
+      <div className="absolute -left-8 top-[12%] hidden -rotate-6 sm:block">
+        <p className="display-hand text-[22px] text-accent">your sheet</p>
+        <svg viewBox="0 0 90 50" className="ml-8 mt-1 h-10 w-20 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M4 6c18 2 40 10 58 30" />
+          <path d="M50 34l13 3-2-13" />
+        </svg>
+      </div>
+
+      {/* the font file */}
+      <div className="absolute bottom-[2%] right-0 w-[58%] -rotate-[4deg] rounded-xl border border-line bg-panel p-4 shadow-float transition-transform duration-500 hover:-rotate-[2deg] sm:p-5">
+        <span className="tape -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-[3deg]" />
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">specimen</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-medium text-success">
+            <Check className="size-3" /> validated
+          </span>
+        </div>
+        <p className="display-hand mt-2 text-[64px] leading-none text-fg sm:text-[76px]">aa</p>
+        <p className="display-hand mt-1 text-xl text-muted">the quick brown fox</p>
+        <div className="rule-x-soft mt-3" />
+        <p className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted">
+          <span>MyHand-Regular.ttf</span>
+          <span className="text-subtle">68 glyphs</span>
+        </p>
       </div>
     </div>
   );
@@ -128,164 +154,138 @@ export function Hero({
 }) {
   const [over, setOver] = useState(false);
   return (
-    <section className="relative overflow-hidden bg-sunlit">
-      <div className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,#000_20%,transparent_100%)]" />
-
-      {/* floating notes */}
-      <Note tone="butter" rotate={-6} className="left-[4%] top-24 w-48">
-        <p className="text-2xs font-semibold uppercase tracking-wider text-accent">Your sheet</p>
-        <p className="display-hand mt-1 text-4xl text-fg">abc xyz</p>
-      </Note>
-      <Note tone="blue" rotate={5} delay={1.2} className="right-[5%] top-20 w-44">
-        <div className="flex items-end justify-center gap-0 text-5xl font-bold tracking-tighter text-fg">
-          <span>A</span>
-          <span className="-ml-2">V</span>
+    <section className="relative overflow-hidden">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        {/* masthead */}
+        <div className="flex items-center justify-between gap-4 pt-8 text-[11px] font-medium uppercase tracking-[0.22em] text-subtle">
+          <span>№ 01 — The handwriting issue</span>
+          <span className="hidden md:inline">Free · Open source · No login</span>
+          <span className="hidden sm:inline">Made in your browser</span>
         </div>
-        <p className="mt-1 text-center font-mono text-[10px] text-muted">kerning −70</p>
-      </Note>
-      <Note tone="lilac" rotate={4} delay={0.6} className="left-[7%] top-[330px] w-52">
-        <div className="flex items-center gap-2 text-xs font-medium text-fg">
-          <Signature className="size-4 text-accent" /> Letters detected
-        </div>
-        <div className="mt-2 grid grid-cols-6 gap-1">
-          {"handwr".split("").map((c) => (
-            <span key={c} className="display-hand flex aspect-square items-center justify-center rounded-md border border-note-lilac-edge bg-panel text-lg text-fg">
-              {c}
-            </span>
-          ))}
-        </div>
-      </Note>
-      <Note tone="mint" rotate={-4} delay={1.8} className="right-[8%] top-[320px] w-48">
-        <div className="flex items-center gap-2 text-xs font-medium text-fg">
-          <span className="flex size-5 items-center justify-center rounded-full bg-success text-white">
-            <Check className="size-3" />
-          </span>
-          Font validated
-        </div>
-        <p className="mt-2 font-mono text-[11px] text-muted">MyFont-Regular.ttf</p>
-      </Note>
+        <div className="rule-x mt-3" />
+        <div className="rule-x-soft mt-[3px]" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pt-24">
-        <span className="inline-flex animate-pop-in items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs font-medium text-muted shadow-card">
-          <span className="size-1.5 rounded-full bg-success" />
-          Free · open source · no login
-        </span>
-
-        <h1
-          className="font-display-sans mx-auto mt-6 max-w-4xl leading-[1.12] animate-pop-in text-[44px] text-fg sm:text-[64px]"
-          style={{ animationDelay: "60ms", animationFillMode: "both" }}
-        >
-          Turn your handwriting
-          <br />
-          into{" "}
-          <span className="relative inline-block">
-            <span className="display-hand relative z-10 px-1 text-[1.18em] font-normal text-accent">a real font</span>
-            <span aria-hidden className="absolute inset-x-0 bottom-[0.12em] -z-0 h-[0.32em] rounded-sm bg-honey/70" />
-          </span>
-        </h1>
-
-        <p
-          className="mx-auto mt-6 max-w-xl animate-pop-in text-base leading-relaxed text-muted sm:text-lg"
-          style={{ animationDelay: "120ms", animationFillMode: "both" }}
-        >
-          Photograph a sheet of letters, let the studio find every character, fine-tune the curves, and download an installable
-          TTF, OTF, WOFF or WOFF2 — all in your browser.
-        </p>
-
-        {/* PRIMARY: upload card */}
-        <div className="mx-auto mt-10 max-w-2xl animate-pop-in" style={{ animationDelay: "180ms", animationFillMode: "both" }}>
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setOver(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f && onDropFile) onDropFile(f);
-            }}
-            className={cn(
-              "group relative cursor-pointer rounded-[20px] border-2 border-dashed bg-panel p-8 shadow-float transition-all duration-200 sm:p-10",
-              over ? "scale-[1.01] border-accent bg-butter" : "border-line-strong hover:border-accent-line hover:bg-butter/60",
-            )}
-          >
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-honey bg-butter text-accent transition-transform duration-300 group-hover:-translate-y-1">
-              <ImagePlus className="size-6" />
-            </div>
-            <p className="mt-5 text-lg font-semibold tracking-tight text-fg">
-              {over ? "Drop it — we'll find every letter" : "Drop your handwriting sheet here"}
+        <div className="grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-16">
+          {/* copy */}
+          <div className="animate-pop-in text-center lg:text-left">
+            <p className="font-editorial text-xl italic text-accent sm:text-2xl">A tiny type foundry, for your own hand.</p>
+            <h1 className="font-editorial mt-4 text-[56px] text-fg sm:text-[80px] lg:text-[92px]">
+              Turn your{" "}
+              <span className="relative inline-block whitespace-nowrap">
+                <span className="display-hand relative z-10 text-[0.8em] text-accent">handwriting</span>
+                <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="scribble absolute -bottom-[0.06em] left-0 h-[0.22em] w-full text-honey">
+                  <path d="M4 16C60 6 130 4 200 9s80 6 92 2" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+                </svg>
+              </span>{" "}
+              into a <em>real font.</em>
+            </h1>
+            <p className="drop-cap mx-auto mt-7 max-w-xl text-left text-[17px] leading-relaxed text-muted lg:mx-0">
+              Photograph a sheet of letters and the studio finds every character, traces smooth curves and hands you an installable TTF,
+              OTF, WOFF or WOFF2. No account, no uploads — it all happens on your device.
             </p>
-            <p className="mt-1 text-sm text-muted">PNG, JPG or WebP · a phone photo works fine</p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button variant="primary" size="lg" icon={<ImagePlus className="size-4" />} loading={busy} className="group/btn h-11 px-5" onClick={(e) => { e.stopPropagation(); onUpload(); }}>
-                Choose a photo
-                <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
-              </Button>
-              {onSample && (
-                <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-11 px-5" onClick={(e) => { e.stopPropagation(); onSample(); }}>
-                  Try a sample sheet
-                </Button>
+
+            {/* upload */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(true);
+              }}
+              onDragLeave={() => setOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setOver(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f && onDropFile) onDropFile(f);
+              }}
+              className={cn(
+                "mt-9 rounded-2xl border-[1.5px] border-dashed p-5 text-left transition-all duration-200 sm:p-6",
+                over ? "scale-[1.01] border-accent bg-butter" : "border-line-strong bg-panel/70 hover:border-accent-line",
               )}
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-honey bg-butter text-accent">
+                    <ImagePlus className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold tracking-tight text-fg">{over ? "Drop it — we'll find every letter" : "Drop your handwriting sheet"}</p>
+                    <p className="text-[13px] text-subtle">PNG, JPG or WebP · a phone photo works fine</p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Button variant="primary" size="lg" icon={<ImagePlus className="size-4" />} loading={busy} className="group/btn h-11 rounded-full px-5" onClick={onUpload}>
+                    Choose a photo
+                    <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
+                  </Button>
+                  {onSample && (
+                    <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-11 rounded-full px-4" onClick={onSample}>
+                      Sample
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
-            <ul className="mx-auto mt-6 grid max-w-lg gap-2 text-left text-xs text-subtle sm:grid-cols-3">
-              <li className="flex items-start gap-1.5"><Check className="mt-0.5 size-3.5 shrink-0 text-success" /> White paper, dark pen</li>
-              <li className="flex items-start gap-1.5"><Check className="mt-0.5 size-3.5 shrink-0 text-success" /> Letters spaced apart</li>
-              <li className="flex items-start gap-1.5"><Check className="mt-0.5 size-3.5 shrink-0 text-success" /> Even light, no shadows</li>
+
+            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-subtle lg:justify-start">
+              <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 font-medium text-fg underline decoration-honey decoration-2 underline-offset-4 hover:decoration-accent">
+                <FileDown className="size-3.5" /> Printable template
+              </button>
+              <button type="button" onClick={onStudio} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+                <Signature className="size-3.5" /> Handwriting studio
+              </button>
+              <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+                <PenTool className="size-3.5" /> Start blank
+              </button>
+            </p>
+
+            <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-subtle lg:justify-start">
+              <li className="flex items-center gap-1.5"><UserX className="size-3.5" /> No account</li>
+              <li className="flex items-center gap-1.5"><ShieldCheck className="size-3.5" /> Never uploaded</li>
+              <li className="flex items-center gap-1.5"><Zap className="size-3.5" /> Fonts in minutes</li>
             </ul>
           </div>
 
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-subtle">
-            <span>Or:</span>
-            <button type="button" onClick={onStudio} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
-              <Signature className="size-3.5" /> Open handwriting studio
-            </button>
-            <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
-              <PenTool className="size-3.5" /> Draw from scratch
-            </button>
-            <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
-              <FileDown className="size-3.5" /> Printable template
-            </button>
-          </p>
+          {/* desk */}
+          <div className="animate-pop-in" style={{ animationDelay: "140ms", animationFillMode: "both" }}>
+            <DeskComposition />
+          </div>
         </div>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-subtle">
-          <li className="flex items-center gap-1.5"><UserX className="size-3.5" /> No account needed</li>
-          <li className="flex items-center gap-1.5"><ShieldCheck className="size-3.5" /> Files never leave your device</li>
-          <li className="flex items-center gap-1.5"><Zap className="size-3.5" /> Installable fonts in minutes</li>
-        </ul>
-
-        {/* product window */}
-        <p className="mt-16 text-2xs font-semibold uppercase tracking-[0.14em] text-subtle">A real font made with Font Studio — try typing</p>
-        <div className="relative mx-auto mt-4 max-w-4xl animate-pop-in text-left" style={{ animationDelay: "260ms", animationFillMode: "both" }}>
-          <div className="rounded-[20px] border border-line bg-raised p-2 shadow-float">
+        {/* Fig. 1 — live specimen */}
+        <figure className="pb-20">
+          <figcaption className="mb-4 flex items-baseline justify-between gap-4">
+            <span className="font-editorial text-2xl text-fg sm:text-3xl">
+              <em>Fig. 1</em> — a real font, made here.
+            </span>
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-subtle sm:inline">Try typing</span>
+          </figcaption>
+          <div className="rounded-[22px] border border-line bg-raised p-2 shadow-float">
             <div className="flex items-center gap-1.5 px-3 pb-2 pt-1">
               <span className="size-2.5 rounded-full bg-line-strong" />
               <span className="size-2.5 rounded-full bg-line-strong" />
               <span className="size-2.5 rounded-full bg-line-strong" />
-              <span className="ml-3 font-mono text-[11px] text-subtle">font-studio / editor / a</span>
+              <span className="ml-3 font-mono text-[11px] text-subtle">font-studio / specimen / a</span>
             </div>
-            <div className="grid gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="grid gap-2 text-left md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <HandwritingTester />
               <div className="aspect-square overflow-hidden rounded-xl border border-line md:aspect-auto">
                 <GlyphShowcase />
               </div>
             </div>
           </div>
-        </div>
+        </figure>
       </div>
 
-      {/* format marquee */}
-      <div className="marquee-mask relative border-y border-line bg-panel py-3.5">
-        <div className="marquee flex w-max gap-10 whitespace-nowrap text-[13px] font-medium text-subtle">
+      {/* ticker */}
+      <div className="marquee-mask relative border-y border-line-strong py-4">
+        <div className="marquee flex w-max gap-10 whitespace-nowrap">
           {[0, 1].map((k) => (
             <div key={k} className="flex gap-10" aria-hidden={k === 1}>
-              {["TrueType .ttf", "OpenType .otf", "WOFF", "WOFF2", "Kerning (GPOS)", "Bézier editing", "Handwriting tracing", "SVG import", "Live specimen", "MIT licensed"].map((t) => (
-                <span key={t} className="flex items-center gap-10">
+              {["TrueType", "OpenType", "WOFF & WOFF2", "Kerning", "Bézier curves", "Handwriting tracing", "SVG editor", "Live specimen", "MIT licensed"].map((t) => (
+                <span key={t} className="font-editorial flex items-center gap-10 text-2xl italic text-muted">
                   {t}
-                  <span className="text-honey">✦</span>
+                  <span className="not-italic text-accent">❦</span>
                 </span>
               ))}
             </div>

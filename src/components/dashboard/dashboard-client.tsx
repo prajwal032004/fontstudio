@@ -178,7 +178,7 @@ function DashboardInner() {
   return (
     <div
       id="top"
-      className="min-h-dvh bg-bg text-fg"
+      className="landing grain min-h-dvh bg-bg text-fg"
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -252,7 +252,7 @@ function DashboardInner() {
             <div>
               <Eyebrow>Your workspace</Eyebrow>
               <div className="mt-2 flex items-center gap-2.5">
-                <h2 className="font-display-sans text-[32px] text-fg">Your projects</h2>
+                <h2 className="font-editorial text-[44px] text-fg">Your <em>projects</em></h2>
                 <Badge>{projects ? projects.length : "…"}</Badge>
               </div>
               <p className="mt-1 text-sm text-subtle">Saved privately in this browser — nothing is uploaded.</p>

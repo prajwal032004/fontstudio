@@ -75,7 +75,7 @@ export function FontTester() {
       <div className="mx-auto max-w-6xl">
         <Reveal className="mx-auto mb-10 max-w-2xl text-center">
           <Eyebrow>Font tester</Eyebrow>
-          <h2 className="font-display-sans mt-4 text-[32px] text-fg sm:text-[44px]">
+          <h2 className="font-editorial mt-4 text-[46px] text-fg sm:text-[64px]">
             Try any font file{" "}
             <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">before you use it</span>
           </h2>
