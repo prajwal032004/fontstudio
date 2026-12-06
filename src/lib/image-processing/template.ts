@@ -1,48 +1,40 @@
 /**
- * Printable handwriting template (A4 portrait, 300 DPI).
+ * Printable handwriting template (A4 portrait, 300 DPI), black & white.
  *
- * Every guide (boxes, baselines, labels, instructions) is drawn in a light
- * "drop-out" blue. Thresholding treats that blue as paper, so only the
- * writer's dark ink is detected. Cells follow the studio's default character
- * sequence in reading order, so "Apply sequence" labels every letter.
+ * Same layout people naturally use: plain paper, characters written in rows
+ * (A–M, N–Z, a–m, n–z, 0–9, symbols). The only printing is very light grey
+ * (writing lines, small hints, instructions); thresholding treats it as paper,
+ * so only the writer's dark ink is detected. Rows follow the studio's default
+ * character sequence, so "Apply sequence" labels every letter in order.
  */
 
-export const TEMPLATE_ROWS: string[][] = [
-  ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ"],
-  ["abcdefghij", "klmnopqrst", "uvwxyz"],
-  ["0123456789", "!?.,&@"],
-];
-export const TEMPLATE_SECTIONS = ["Capitals", "Small letters", "Numbers & symbols"];
-export const TEMPLATE_SEQUENCE = TEMPLATE_ROWS.flat().join("");
+export const TEMPLATE_ROWS: string[] = ["ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "abcdefghijklm", "nopqrstuvwxyz", "0123456789", "!?.,&@"];
+export const TEMPLATE_SEQUENCE = TEMPLATE_ROWS.join("");
 
 const W = 2480;
 const H = 3508;
-const MARGIN = 150;
-const COLS = 10;
-const GAP = 22;
-const CELL_W = (W - MARGIN * 2 - GAP * (COLS - 1)) / COLS;
-const CELL_H = 292;
-/** Light blue that prints clearly but sits far above the ink threshold. */
-const GUIDE = "#a9cbf2";
-const GUIDE_SOFT = "#d3e5fa";
+const MARGIN = 170;
+const SLOTS = 13;
+const SLOT = (W - MARGIN * 2) / SLOTS;
+const ROW_PITCH = 400;
+const FIRST_BASELINE = 820;
+/** Light grey: prints clearly, but sits far above the ink threshold. */
+const GUIDE = "#c9c9c9";
+const GUIDE_SOFT = "#e2e2e2";
 
 export interface TemplateInk {
-  /** CSS font family used to "write" each cell (for examples and tests). */
+  /** CSS font family used to "write" each character (for examples and tests). */
   family: string;
   color?: string;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
+// deterministic jitter so the example looks hand-written, not typeset
+const jitter = (i: number, k: number) => {
+  const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return x - Math.floor(x) - 0.5;
+};
 
-/** Draw the template. Pass `ink` to fill every cell with a sample written in that font. */
+/** Draw the template. Pass `ink` to get a filled-in black & white example instead. */
 export function drawHandwritingTemplate(ink?: TemplateInk): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = W;
@@ -50,77 +42,73 @@ export function drawHandwritingTemplate(ink?: TemplateInk): HTMLCanvasElement {
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-
-  // ---- header (all in drop-out blue) ----
-  ctx.fillStyle = GUIDE;
   ctx.textBaseline = "alphabetic";
-  ctx.font = "600 64px Inter, system-ui, sans-serif";
-  ctx.fillText("Font Studio · Handwriting template", MARGIN, 230);
-  ctx.font = "400 38px Inter, system-ui, sans-serif";
-  const tips = [
-    "1  Print at 100% on white A4 paper.  2  Write one character per box with a dark felt-tip or gel pen.",
-    "3  Sit letters on the baseline; small letters reach the dashed line.  4  Stay inside the box, don't touch the edges.",
-    "5  Photograph straight from above in even light (or scan), then upload it to Font Studio.",
-  ];
-  tips.forEach((t, i) => ctx.fillText(t, MARGIN, 310 + i * 56));
-  ctx.strokeStyle = GUIDE_SOFT;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(MARGIN, 470);
-  ctx.lineTo(W - MARGIN, 470);
-  ctx.stroke();
 
-  // ---- cells ----
-  let y = 540;
-  TEMPLATE_ROWS.forEach((rows, si) => {
+  if (!ink) {
+    // header + instructions (all light grey)
     ctx.fillStyle = GUIDE;
-    ctx.font = "600 36px Inter, system-ui, sans-serif";
-    ctx.fillText(TEMPLATE_SECTIONS[si].toUpperCase(), MARGIN, y + 8);
-    y += 36;
-    rows.forEach((row) => {
-      Array.from(row).forEach((ch, ci) => {
-        const x = MARGIN + ci * (CELL_W + GAP);
-        // box
-        ctx.strokeStyle = GUIDE;
-        ctx.lineWidth = 3;
-        roundRect(ctx, x, y, CELL_W, CELL_H, 18);
-        ctx.stroke();
-        // writing guides: baseline (solid) and x-height (dashed)
-        const base = y + CELL_H * 0.76;
-        const xh = y + CELL_H * 0.46;
-        ctx.strokeStyle = GUIDE_SOFT;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(x + 14, base);
-        ctx.lineTo(x + CELL_W - 14, base);
-        ctx.stroke();
-        ctx.setLineDash([12, 12]);
-        ctx.beginPath();
-        ctx.moveTo(x + 14, xh);
-        ctx.lineTo(x + CELL_W - 14, xh);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        // label
-        ctx.fillStyle = GUIDE;
-        ctx.font = "500 30px 'JetBrains Mono', ui-monospace, monospace";
-        ctx.fillText(ch, x + 16, y + 42);
+    ctx.font = "600 60px Inter, system-ui, sans-serif";
+    ctx.fillText("Font Studio · Handwriting template", MARGIN, 230);
+    ctx.font = "400 38px Inter, system-ui, sans-serif";
+    [
+      "Write each row on its line with a dark felt-tip or gel pen, in the same order as the small grey hints.",
+      "Leave a little space between characters so they don't touch. Keep the paper clean: no doodles or notes.",
+      "Photograph straight from above in daylight (or scan), then upload the photo to Font Studio.",
+    ].forEach((t, i) => ctx.fillText(t, MARGIN, 320 + i * 58));
+    ctx.fillStyle = GUIDE_SOFT;
+    ctx.fillRect(MARGIN, 520, W - MARGIN * 2, 3);
+  }
 
-        if (ink) {
-          ctx.fillStyle = ink.color ?? "#15161a";
-          const size = CELL_H * 0.62;
-          ctx.font = `${size}px ${ink.family}`;
-          const m = ctx.measureText(ch);
-          ctx.fillText(ch, x + (CELL_W - m.width) / 2, base);
-        }
+  TEMPLATE_ROWS.forEach((row, r) => {
+    // a little extra space between letters / small letters / numbers
+    const base = FIRST_BASELINE + r * ROW_PITCH + Math.floor(r / 2) * 60;
+    const slots = row.length;
+    const rowW = slots * SLOT;
+    const x0 = MARGIN + (W - MARGIN * 2 - rowW) / 2;
+
+    if (!ink) {
+      // writing line + faint x-height line
+      ctx.strokeStyle = GUIDE;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(MARGIN, base);
+      ctx.lineTo(W - MARGIN, base);
+      ctx.stroke();
+      ctx.strokeStyle = GUIDE_SOFT;
+      ctx.setLineDash([14, 14]);
+      ctx.beginPath();
+      ctx.moveTo(MARGIN, base - 120);
+      ctx.lineTo(W - MARGIN, base - 120);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // small hints below the line show what goes where
+      ctx.fillStyle = GUIDE;
+      ctx.font = "500 34px 'JetBrains Mono', ui-monospace, monospace";
+      Array.from(row).forEach((ch, i) => {
+        const m = ctx.measureText(ch);
+        ctx.fillText(ch, x0 + i * SLOT + (SLOT - m.width) / 2, base + 56);
       });
-      y += CELL_H + GAP;
+      return;
+    }
+
+    // filled-in example: dark ink, slightly irregular like real handwriting
+    ctx.fillStyle = ink.color ?? "#111111";
+    Array.from(row).forEach((ch, i) => {
+      const size = 170 * (1 + jitter(i, r) * 0.12);
+      ctx.save();
+      ctx.translate(x0 + i * SLOT + SLOT / 2 + jitter(i, r + 9) * 28, base + jitter(i, r + 3) * 14);
+      ctx.rotate(jitter(i, r + 5) * 0.08);
+      ctx.font = `${size}px ${ink.family}`;
+      const m = ctx.measureText(ch);
+      ctx.fillText(ch, -m.width / 2, 0);
+      ctx.restore();
     });
-    y += 40;
   });
 
-  // footer
-  ctx.fillStyle = GUIDE;
-  ctx.font = "400 32px Inter, system-ui, sans-serif";
-  ctx.fillText("Blue guides disappear automatically when you upload. Only your ink becomes the font.", MARGIN, H - 120);
+  if (!ink) {
+    ctx.fillStyle = GUIDE;
+    ctx.font = "400 32px Inter, system-ui, sans-serif";
+    ctx.fillText("Grey lines and hints disappear automatically when you upload. Only your ink becomes the font.", MARGIN, H - 140);
+  }
   return c;
 }

@@ -59,10 +59,10 @@ export function useFilledExample(): string | null {
 
 const DOS = [
   "White paper, dark felt-tip or gel pen",
-  "One character per box, sitting on the baseline",
+  "Rows in order: A–M, N–Z, a–m, n–z, 0–9, symbols",
   "Shoot straight from above in daylight, or scan",
 ];
-const DONTS = ["Pencil, light blue or red ink", "Letters touching the box edges", "Shadows, folds or a tilted photo"];
+const DONTS = ["Pencil, light blue or red ink", "Letters touching each other", "Shadows, folds or a tilted photo"];
 
 /** Card explaining the template, with an example and download / print actions. */
 export function TemplateGuide({ className, compact = false }: { className?: string; compact?: boolean }) {
@@ -96,7 +96,7 @@ export function TemplateGuide({ className, compact = false }: { className?: stri
             <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-accent">Best results</p>
             <h3 className="mt-1 text-lg font-semibold tracking-tight text-fg">Use the printable template</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              A4, 300 DPI. The blue guides vanish when you upload, so only your ink becomes the font, and every box is labelled automatically.
+              A4, black & white. Just write each row on its line. The faint grey lines and hints vanish when you upload, so only your ink becomes the font, and every letter is labelled automatically.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export function TemplateGuide({ className, compact = false }: { className?: stri
         </div>
       </div>
 
-      <Dialog open={zoom} onClose={() => setZoom(false)} title="A filled-in template" description="Write like this: one character per box, dark pen, on the baseline." size="lg">
+      <Dialog open={zoom} onClose={() => setZoom(false)} title="A filled-in sheet" description="Write like this: rows of letters on plain paper, dark pen, spaced apart." size="lg">
         <div className="max-h-[70vh] overflow-auto bg-raised p-4">
           {example && (
             // eslint-disable-next-line @next/next/no-img-element
