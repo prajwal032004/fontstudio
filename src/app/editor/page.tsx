@@ -1,14 +1,24 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import EditorWorkspace from "@/components/editor/editor-workspace";
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LoadingScreen } from "@/components/ui/misc";
 
-export const metadata: Metadata = { title: "Glyph editor", robots: { index: false, follow: true } };
+/** The glyph editor moved to /svg-editor; keep old links working. */
+function Redirect() {
+  const router = useRouter();
+  const params = useSearchParams();
+  useEffect(() => {
+    const q = params.toString();
+    router.replace(`/svg-editor${q ? `?${q}` : ""}`);
+  }, [params, router]);
+  return <LoadingScreen label="Opening SVG editor" />;
+}
 
-export default function EditorPageRoute() {
+export default function EditorRedirect() {
   return (
-    <Suspense fallback={<LoadingScreen label="Loading glyph editor" />}>
-      <EditorWorkspace />
+    <Suspense fallback={<LoadingScreen label="Opening SVG editor" />}>
+      <Redirect />
     </Suspense>
   );
 }

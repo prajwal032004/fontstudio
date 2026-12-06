@@ -557,7 +557,7 @@ function HandwritingInner() {
     toast.success(`Imported ${importedIds.length} glyph(s) into ${project.info.familyName}`);
     const target = focusId || firstId;
     if (target) setActiveGlyph(target);
-    router.push(projectHref("editor", project.id));
+    router.push(projectHref("glyphs", project.id));
   };
 
   // SVG coordinate helper for Step 3 interactive boxes

@@ -210,7 +210,7 @@ function FilesImportInner() {
 
     toast.success(`Imported ${importedIds.length} glyph(s)`);
     if (firstId) setActiveGlyph(firstId);
-    router.push(projectHref("editor", project.id));
+    router.push(projectHref("glyphs", project.id));
   };
 
   return (

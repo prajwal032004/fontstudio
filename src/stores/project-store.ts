@@ -4,6 +4,7 @@ import { create } from "zustand";
 import type { FontProject, Glyph } from "@/types/font";
 import { loadProject, saveProject } from "@/lib/storage/db";
 import { useSettings } from "./settings-store";
+import { SCRATCH_GLYPH_ID, isScratchProject, saveScratchContours } from "@/lib/svg-engine/scratch";
 
 export type SaveState = "saved" | "dirty" | "saving" | "error";
 export type LoadStatus = "idle" | "loading" | "ready" | "not-found" | "error";
@@ -192,6 +193,12 @@ export const useProject = create<ProjectStore>()((set, get) => ({
     if (savingPromise) await savingPromise;
     const p = get().project;
     if (!p) return;
+    if (isScratchProject(p)) {
+      // the standalone SVG editor's drawing never goes into the projects database
+      saveScratchContours(p.glyphs[SCRATCH_GLYPH_ID]?.contours ?? []);
+      set({ saveState: "saved", lastSavedAt: Date.now(), saveError: null });
+      return;
+    }
     set({ saveState: "saving" });
     const run = (async () => {
       try {

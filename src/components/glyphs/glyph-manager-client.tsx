@@ -26,7 +26,7 @@ import { contoursToPathD } from "@/lib/svg-engine/path-data";
 import { cn } from "@/lib/utils";
 import { EditLetterDialog } from "./edit-letter-dialog";
 import { LivePreviewSidebar } from "./live-preview-sidebar";
-import { projectHref } from "@/components/layout/nav";
+import { letterEditorHref } from "@/components/layout/nav";
 import { ProjectRoute } from "@/components/layout/project-shell";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -104,7 +104,7 @@ function GlyphManagerInner() {
 
   const openInEditor = (id: string) => {
     setActiveGlyph(id);
-    router.push(projectHref("editor", project.id));
+    router.push(letterEditorHref(project.id, id));
   };
 
   const targetIds = selected.length ? selected : items.map((g) => g.id);

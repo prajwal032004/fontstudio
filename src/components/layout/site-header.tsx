@@ -155,6 +155,16 @@ export function SiteHeader({
                 />
               </a>
             ))}
+            <Link
+              href="/svg-editor"
+              onMouseEnter={(e) => setHover({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth })}
+              onFocus={(e) => setHover({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth })}
+              onBlur={() => setHover(null)}
+              className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
+            >
+              SVG editor
+              <span className="rounded-full bg-accent-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-accent-strong">New</span>
+            </Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
@@ -211,6 +221,9 @@ export function SiteHeader({
                   {l.label}
                 </a>
               ))}
+              <Link href="/svg-editor" className="rounded-md px-3 py-3 text-[15px] font-medium text-fg hover:bg-hover">
+                SVG editor
+              </Link>
               <Link href="/settings" className="rounded-md px-3 py-3 text-[15px] font-medium text-fg hover:bg-hover">
                 Settings
               </Link>

@@ -2,7 +2,6 @@ import {
   Download,
   FileUp,
   Grid3x3,
-  PenTool,
   Ruler,
   Settings,
   Signature,
@@ -28,7 +27,6 @@ export interface NavItem {
 export const PROJECT_NAV: NavItem[] = [
   { id: "handwriting", label: "Handwriting", short: "Write", group: "create", href: "/import/handwriting", icon: Signature, description: "Turn your handwriting sheet into letters" },
   { id: "glyphs", label: "Letters", short: "Letters", group: "refine", href: "/glyphs", icon: Grid3x3, description: "Check and adjust every letter" },
-  { id: "editor", label: "Glyph Editor", short: "Editor", group: "refine", href: "/editor", icon: PenTool, description: "Fine-tune vector outlines" },
   { id: "kerning", label: "Kerning", short: "Kerning", group: "refine", href: "/kerning", icon: SpellCheck2, description: "Spacing between letter pairs" },
   { id: "metrics", label: "Font Info & Metrics", short: "Info", group: "refine", href: "/metrics", icon: Ruler, description: "Name and vertical metrics" },
   { id: "preview", label: "Preview", short: "Preview", group: "finish", href: "/preview", icon: Type, description: "Test your font" },
@@ -39,6 +37,12 @@ export const PROJECT_NAV: NavItem[] = [
 export const SETTINGS_NAV = { label: "Settings", href: "/settings", icon: Settings };
 
 export function projectHref(section: Section, projectId: string) {
-  const item = PROJECT_NAV.find((n) => n.id === section)!;
-  return `${item.href}?project=${encodeURIComponent(projectId)}`;
+  // the vector editor lives on its own page now (/svg-editor)
+  const href = section === "editor" ? "/svg-editor" : PROJECT_NAV.find((n) => n.id === section)!.href;
+  return `${href}?project=${encodeURIComponent(projectId)}`;
+}
+
+/** Open one letter of a font in the SVG editor. */
+export function letterEditorHref(projectId: string, glyphId: string) {
+  return `/svg-editor?project=${encodeURIComponent(projectId)}&glyph=${encodeURIComponent(glyphId)}`;
 }

@@ -45,6 +45,7 @@ import {
   translateContours,
 } from "@/lib/font-engine/glyph-ops";
 import { glyphStatus } from "@/lib/font-engine/project";
+import { isScratchProject } from "@/lib/svg-engine/scratch";
 import { Badge, NumberField, Select, Slider, Switch } from "@/components/ui/fields";
 import { Button, IconButton } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/misc";
@@ -83,6 +84,7 @@ export function GlyphPropertiesSidebar() {
   const nodeCount = glyph.contours.reduce((acc, c) => acc + c.nodes.length, 0);
   const st = glyphStatus(glyph);
   const def = glyph.unicode != null ? charDef(glyph.unicode) : undefined;
+  const scratch = isScratchProject(project);
 
   const selectedContourIds = new Set(selection.map((k) => parseNodeKey(k)[0]));
 
@@ -141,6 +143,14 @@ export function GlyphPropertiesSidebar() {
   return (
     <aside className="flex h-full w-full flex-col overflow-y-auto border-l border-line bg-panel">
       {/* Header identity */}
+      {scratch ? (
+        <div className="border-b border-line p-3">
+          <p className="text-sm font-semibold text-fg">Your drawing</p>
+          <p className="mt-0.5 text-2xs text-subtle">
+            {glyph.contours.length ? `${glyph.contours.length} shape${glyph.contours.length > 1 ? "s" : ""} · ${nodeCount} points` : "Draw with Brush or Pen, or open an SVG"}
+          </p>
+        </div>
+      ) : (
       <div className="border-b border-line p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -160,10 +170,12 @@ export function GlyphPropertiesSidebar() {
           )}
         </div>
       </div>
+      )}
 
       {!advanced && (
         <div className="flex flex-col gap-5 p-3">
           {/* Spacing */}
+          {!scratch && (
           <section className="flex flex-col gap-2">
             <SectionTitle>Space around the letter</SectionTitle>
             <div className="grid grid-cols-2 gap-1.5">
@@ -196,6 +208,7 @@ export function GlyphPropertiesSidebar() {
               Even out spacing
             </Button>
           </section>
+          )}
 
           {/* One-click adjustments */}
           <section className="flex flex-col gap-2">
@@ -248,7 +261,7 @@ export function GlyphPropertiesSidebar() {
                   setEditor({ selection: [] });
                 }}
               >
-                Clear letter
+                {scratch ? "Clear" : "Clear letter"}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setEditor({ advanced: true })}>
                 More options…

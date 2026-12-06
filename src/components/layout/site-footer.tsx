@@ -15,6 +15,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: "How it works", href: "#how" },
       { label: "Your projects", href: "#projects" },
       { label: "Font tester", href: "#tester" },
+      { label: "SVG editor", href: "/svg-editor" },
       { label: "Settings", href: "/settings" },
     ],
   },
@@ -33,7 +34,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: "Crawlora — SEO audit", href: "https://crawlora-website.vercel.app", external: true },
       { label: "UTLIO — PDF & image tools", href: "https://utilio-six.vercel.app/", external: true },
       { label: "Postcraft — email composer", href: "https://postcraft-plum.vercel.app/", external: true },
-      { label: "Font tester", href: "#tester" },
+      { label: "Free SVG editor", href: "/svg-editor" },
     ],
   },
   {

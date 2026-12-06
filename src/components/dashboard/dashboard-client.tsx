@@ -86,7 +86,7 @@ function DashboardInner() {
   }, [projects, query, sortBy]);
 
   const openEditor = (id: string) => {
-    router.push(`/editor?project=${encodeURIComponent(id)}`);
+    router.push(`/glyphs?project=${encodeURIComponent(id)}`);
   };
   /** Projects without any letters yet open on the handwriting step, where everything starts. */
   const openProject = (p: ProjectMeta) => {

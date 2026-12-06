@@ -29,7 +29,7 @@ import { projectFileName, serializeProject } from "@/lib/project-io/project-file
 import { createZip, type ZipEntry } from "@/lib/files/zip";
 import { validateProject } from "@/lib/validation/validate";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
-import { projectHref } from "@/components/layout/nav";
+import { letterEditorHref } from "@/components/layout/nav";
 import { ProjectRoute } from "@/components/layout/project-shell";
 import { DEFAULT_TESTER, renderSpecimenPng, TypeTester, type TesterState } from "@/components/font/type-tester";
 import { Button } from "@/components/ui/button";
@@ -230,7 +230,7 @@ function ExportInner() {
 
   const openGlyph = (glyphId: string) => {
     setActiveGlyph(glyphId);
-    router.push(projectHref("editor", project.id));
+    router.push(letterEditorHref(project.id, glyphId));
   };
 
   return (

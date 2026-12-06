@@ -67,7 +67,8 @@ const TOOLS: { id: Tool; label: string; short: string; key: string; icon: typeof
 
 const isSimpleTool = (t: Tool) => TOOLS.some((x) => x.id === t && x.simple);
 
-function EditorContent() {
+/** The vector editor body. `standalone` hides the letter library and font preview (SVG editor page). */
+export function EditorContent({ standalone = false }: { standalone?: boolean }) {
   const project = useProject((s) => s.project);
   const updateGlyph = useProject((s) => s.updateGlyph);
   const settings = useSettings();
@@ -238,7 +239,7 @@ function EditorContent() {
         setEditor({ view: { ...view, zoom: clamp(view.zoom / 1.2, 0.05, 8) } });
         return;
       }
-      if ((e.key === "[" || e.key === "]") && project && activeGlyphId) {
+      if ((e.key === "[" || e.key === "]") && project && activeGlyphId && !standalone) {
         const idx = project.glyphOrder.indexOf(activeGlyphId);
         if (idx >= 0) {
           const nextIdx = e.key === "]" ? (idx + 1) % project.glyphOrder.length : (idx - 1 + project.glyphOrder.length) % project.glyphOrder.length;
@@ -276,7 +277,7 @@ function EditorContent() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGlyph, activeGlyphId, project, selection, clipboard, showGrid, showFill, view, settings.nudge, settings.bigNudge, advanced]);
+  }, [activeGlyph, activeGlyphId, project, selection, clipboard, showGrid, showFill, view, settings.nudge, settings.bigNudge, advanced, standalone]);
 
   const setMode = (adv: boolean) => {
     setEditor(adv ? { advanced: true } : { advanced: false, ...(isSimpleTool(tool) ? {} : { tool: "select" as Tool }) });
@@ -312,14 +313,14 @@ function EditorContent() {
   return (
     <div className="relative flex h-full w-full overflow-hidden">
       {/* Left Sidebar — Desktop */}
-      {leftOpen && (
+      {leftOpen && !standalone && (
         <div className="hidden h-full w-64 shrink-0 md:block">
           <GlyphLibrarySidebar />
         </div>
       )}
 
       {/* Left Sidebar — Mobile/Tablet Drawer */}
-      {leftOpen && (
+      {leftOpen && !standalone && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="absolute inset-0 bg-black/25 dark:bg-black/60" onClick={() => setEditor({ leftOpen: false })} />
           <div className="relative z-10 h-full w-72 max-w-[85vw]">
@@ -332,11 +333,14 @@ function EditorContent() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Contextual Canvas Toolbar */}
         <div className="flex h-10 shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-panel px-2">
-          <IconButton label="Toggle glyph library" size="sm" active={leftOpen} onClick={() => setEditor({ leftOpen: !leftOpen })}>
-            <PanelLeft />
-          </IconButton>
-
-          <div className="mx-1 h-4 w-px bg-line" />
+          {!standalone && (
+            <>
+              <IconButton label="Toggle glyph library" size="sm" active={leftOpen} onClick={() => setEditor({ leftOpen: !leftOpen })}>
+                <PanelLeft />
+              </IconButton>
+              <div className="mx-1 h-4 w-px bg-line" />
+            </>
+          )}
 
           {/* Drawing Tools */}
           {!advanced ? (
@@ -494,13 +498,15 @@ function EditorContent() {
               </IconButton>
             );
           })}
-          <IconButton label="Preview" size="md" active={previewOpen} onClick={() => setEditor({ previewOpen: !previewOpen })}>
-            {previewOpen ? <Minus /> : <Plus />}
-          </IconButton>
+          {!standalone && (
+            <IconButton label="Preview" size="md" active={previewOpen} onClick={() => setEditor({ previewOpen: !previewOpen })}>
+              {previewOpen ? <Minus /> : <Plus />}
+            </IconButton>
+          )}
         </div>
 
         {/* Bottom Collapsible Typography Preview */}
-        <PreviewDrawer />
+        {!standalone && <PreviewDrawer />}
       </div>
 
       {/* Right Sidebar — Desktop */}
