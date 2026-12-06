@@ -20,10 +20,23 @@ export const DEFAULT_TESTER: TesterState = {
   size: 64,
   lineHeight: 1.25,
   tracking: 0,
-  fg: "#1a1a1d",
-  bg: "#ffffff",
+  fg: "auto",
+  bg: "auto",
   align: "left",
 };
+
+/** "auto" colours follow the site theme (light or dark). */
+export const AUTO = "auto";
+const cssFg = (v: string) => (v === AUTO ? "var(--fg)" : v);
+const cssBg = (v: string) => (v === AUTO ? "var(--panel)" : v);
+
+/** Resolves "auto" to the current theme colour (for canvas rendering and colour inputs). */
+export function resolveColor(v: string, kind: "fg" | "bg"): string {
+  if (v !== AUTO) return v;
+  if (typeof window === "undefined") return kind === "fg" ? "#1a1a1d" : "#ffffff";
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(kind === "fg" ? "--fg" : "--panel").trim();
+  return /^#[0-9a-f]{6}$/i.test(raw) ? raw : kind === "fg" ? "#1a1a1d" : "#ffffff";
+}
 
 export const SAMPLE_TEXTS: { label: string; text: string }[] = [
   { label: "Pangram", text: "The quick brown fox jumps over the lazy dog" },
@@ -36,6 +49,7 @@ export const SAMPLE_TEXTS: { label: string; text: string }[] = [
 ];
 
 export const COLOR_PRESETS: { name: string; fg: string; bg: string }[] = [
+  { name: "Match site theme", fg: "auto", bg: "auto" },
   { name: "Ink on paper", fg: "#1a1a1d", bg: "#ffffff" },
   { name: "Paper on ink", fg: "#f5f4f3", bg: "#1a1a1d" },
   { name: "Amber", fg: "#945424", bg: "#fffbeb" },
@@ -91,8 +105,11 @@ export function TypeTester({
 
       {/* canvas */}
       <div
-        className="relative min-h-[260px] overflow-hidden rounded-2xl border border-line shadow-card transition-colors"
-        style={{ background: value.bg }}
+        className={cn(
+          "relative min-h-[260px] overflow-hidden rounded-2xl transition-colors",
+          family ? "border border-line shadow-card" : "border-2 border-dashed border-line-strong bg-raised",
+        )}
+        style={family ? { background: cssBg(value.bg) } : undefined}
       >
         {family ? (
           <textarea
@@ -107,13 +124,13 @@ export function TypeTester({
               fontSize: value.size,
               lineHeight: value.lineHeight,
               letterSpacing: `${value.tracking}em`,
-              color: value.fg,
+              color: cssFg(value.fg),
               textAlign: value.align,
               opacity: loading ? 0.45 : 1,
             }}
           />
         ) : (
-          <div className="flex min-h-[260px] items-center justify-center p-6 text-center text-sm" style={{ color: value.fg }}>
+          <div className="flex min-h-[260px] items-center justify-center p-6 text-center text-sm text-muted">
             {empty}
           </div>
         )}
@@ -183,18 +200,18 @@ export function TypeTester({
                 "flex size-8 items-center justify-center rounded-full border text-[13px] font-bold transition-transform hover:scale-110",
                 active ? "ring-2 ring-fg ring-offset-2 ring-offset-bg" : "border-line",
               )}
-              style={{ background: c.bg, color: c.fg }}
+              style={{ background: cssBg(c.bg), color: cssFg(c.fg) }}
             >
-              Aa
+              {c.fg === AUTO ? <span className="text-[10px] font-semibold">Auto</span> : "Aa"}
             </button>
           );
         })}
         <span className="mx-1 h-6 w-px bg-line" />
-        <ColorInput label="Text" value={value.fg} onChange={(fg) => set({ fg })} />
-        <ColorInput label="Background" value={value.bg} onChange={(bg) => set({ bg })} />
+        <ColorInput label="Text" value={value.fg} kind="fg" onChange={(fg) => set({ fg })} />
+        <ColorInput label="Background" value={value.bg} kind="bg" onChange={(bg) => set({ bg })} />
         <button
           type="button"
-          onClick={() => set({ fg: value.bg, bg: value.fg })}
+          onClick={() => set({ fg: resolveColor(value.bg, "bg"), bg: resolveColor(value.fg, "fg") })}
           className="h-8 rounded-sm px-2 text-xs text-muted hover:bg-hover hover:text-fg"
         >
           Swap
@@ -204,14 +221,15 @@ export function TypeTester({
   );
 }
 
-function ColorInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function ColorInput({ label, value, kind, onChange }: { label: string; value: string; kind: "fg" | "bg"; onChange: (v: string) => void }) {
+  const auto = value === AUTO;
   return (
     <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border border-line bg-panel pl-1 pr-2.5 text-xs text-muted hover:bg-hover">
-      <span className="relative size-6 overflow-hidden rounded-[4px] border border-line" style={{ background: value }}>
-        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" aria-label={`${label} colour`} />
+      <span className="relative size-6 overflow-hidden rounded-[4px] border border-line" style={{ background: kind === "fg" ? cssFg(value) : cssBg(value) }}>
+        <input type="color" value={auto ? (kind === "fg" ? "#1a1a1d" : "#ffffff") : value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" aria-label={`${label} colour`} />
       </span>
       {label}
-      <span className="font-mono text-2xs uppercase text-subtle">{value}</span>
+      <span className="font-mono text-2xs uppercase text-subtle">{auto ? "Auto" : value}</span>
     </label>
   );
 }
@@ -243,9 +261,9 @@ export async function renderSpecimenPng(family: string, state: TesterState, capt
   const height = Math.max(600 * scale, Math.ceil(pad * 2 * scale + lines.length * lh + 60 * scale));
   canvas.width = width * scale;
   canvas.height = height;
-  ctx.fillStyle = state.bg;
+  ctx.fillStyle = resolveColor(state.bg, "bg");
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = state.fg;
+  ctx.fillStyle = resolveColor(state.fg, "fg");
   ctx.font = font;
   ctx.textBaseline = "alphabetic";
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${state.tracking * state.size * 1.4 * scale}px`;

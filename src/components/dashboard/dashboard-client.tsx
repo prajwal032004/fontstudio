@@ -28,6 +28,7 @@ import { Hero } from "@/components/landing/hero";
 import { Features, HowItWorks, OpenSourceBand } from "@/components/landing/sections";
 import { Eyebrow } from "@/components/landing/primitives";
 import { FontTester } from "@/components/landing/font-tester";
+import { MoreTools } from "@/components/landing/more-tools";
 import { NewProjectDialog } from "@/components/dialogs/new-project-dialog";
 import { ShortcutsDialog } from "@/components/dialogs/shortcuts-dialog";
 import { Button, IconButton } from "@/components/ui/button";
@@ -451,6 +452,7 @@ function DashboardInner() {
       <Features />
       <HowItWorks />
       <OpenSourceBand />
+      <MoreTools />
       <SiteFooter />
 
       <NewProjectDialog

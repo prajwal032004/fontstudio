@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, FileUp, Keyboard, Menu as MenuIcon, Plus, Settings, Sparkles, X } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -54,9 +54,22 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState<{ left: number; width: number } | null>(null);
+  const [activeRect, setActiveRect] = useState<{ left: number; width: number } | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const pill = hover ?? activeRect;
+
+  // keep the resting highlight under the active section's link
+  useEffect(() => {
+    const el = active ? navRef.current?.querySelector<HTMLElement>(`[data-nav="${active}"]`) : null;
+    const update = () => setActiveRect(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [active]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     const io = new IntersectionObserver(
@@ -85,28 +98,61 @@ export function SiteHeader({
 
   return (
     <>
-      <header
-        className={cn(
-          "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
-          scrolled ? "border-line bg-bg/80 shadow-card backdrop-blur-xl" : "border-transparent bg-bg",
-        )}
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link href="/" aria-label={`${SITE.name} home`} className="shrink-0">
+      <header className="sticky top-0 z-40">
+        <div
+          className={cn(
+            "mx-auto transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            scrolled ? "max-w-[1180px] px-3 pt-3 sm:px-4" : "max-w-full px-0 pt-0",
+          )}
+        >
+        <div
+          className={cn(
+            "mx-auto flex h-16 items-center gap-3 border transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            scrolled
+              ? "h-14 max-w-[1180px] rounded-full border-line bg-panel/75 px-3 shadow-float backdrop-blur-xl backdrop-saturate-150 sm:px-4"
+              : "max-w-6xl rounded-none border-transparent bg-transparent px-4 sm:px-6",
+          )}
+        >
+          <Link href="/" aria-label={`${SITE.name} home`} className="shrink-0 transition-transform hover:scale-[1.03]">
             <Logo />
           </Link>
 
-          <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 md:flex">
+          <nav
+            ref={navRef}
+            aria-label="Primary"
+            onMouseLeave={() => setHover(null)}
+            className="relative ml-4 hidden items-center rounded-full p-1 md:flex lg:ml-6"
+          >
+            {/* gliding highlight that follows the hovered (or active) link */}
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute top-1 bottom-1 rounded-full bg-hover transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                pill ? "opacity-100" : "opacity-0",
+              )}
+              style={pill ? { left: pill.left, width: pill.width } : undefined}
+            />
             {LINKS.map((l) => (
               <a
                 key={l.id}
                 href={`#${l.id}`}
+                data-nav={l.id}
+                onMouseEnter={(e) => setHover({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth })}
+                onFocus={(e) => setHover({ left: e.currentTarget.offsetLeft, width: e.currentTarget.offsetWidth })}
+                onBlur={() => setHover(null)}
                 className={cn(
-                  "relative rounded-sm px-3 py-1.5 text-sm font-medium transition-colors",
-                  active === l.id ? "bg-hover text-fg" : "text-muted hover:text-fg",
+                  "relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+                  active === l.id ? "text-fg" : "text-muted hover:text-fg",
                 )}
               >
                 {l.label}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent transition-all duration-300",
+                    active === l.id ? "scale-100 opacity-100" : "scale-0 opacity-0",
+                  )}
+                />
               </a>
             ))}
           </nav>
@@ -119,8 +165,8 @@ export function SiteHeader({
               className="group hidden h-8 items-center gap-2 rounded-sm px-2.5 text-sm font-medium text-muted transition-colors hover:bg-hover hover:text-fg sm:inline-flex"
             >
               <GithubIcon className="size-4" />
-              <span className="hidden lg:inline">GitHub</span>
-              <ArrowUpRight className="hidden size-3 opacity-50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 lg:block" />
+              <span className="hidden xl:inline">GitHub</span>
+              <ArrowUpRight className="hidden size-3 opacity-50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 xl:block" />
             </a>
             <ThemeToggle />
             <IconButton label="Keyboard shortcuts" className="hidden lg:inline-flex" onClick={onShortcuts}>
@@ -145,6 +191,7 @@ export function SiteHeader({
               <MenuIcon />
             </IconButton>
           </div>
+        </div>
         </div>
       </header>
 

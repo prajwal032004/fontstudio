@@ -28,6 +28,15 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     ],
   },
   {
+    title: "More tools",
+    links: [
+      { label: "Crawlora — SEO audit", href: "https://crawlora-website.vercel.app", external: true },
+      { label: "UTLIO — PDF & image tools", href: "https://utilio-six.vercel.app/", external: true },
+      { label: "Postcraft — email composer", href: "https://postcraft-plum.vercel.app/", external: true },
+      { label: "Font tester", href: "#tester" },
+    ],
+  },
+  {
     title: "Formats",
     links: [
       { label: "TrueType (.ttf)", href: "#features" },
@@ -42,7 +51,7 @@ export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-raised">
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-16 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
