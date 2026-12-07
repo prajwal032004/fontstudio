@@ -25,6 +25,7 @@ import { createGlyph, glyphStatus, projectStats } from "@/lib/font-engine/projec
 import { contoursToPathD } from "@/lib/svg-engine/path-data";
 import { cn } from "@/lib/utils";
 import { EditLetterDialog } from "./edit-letter-dialog";
+import { SplitView } from "@/components/layout/split-view";
 import { LivePreviewSidebar } from "./live-preview-sidebar";
 import { letterEditorHref } from "@/components/layout/nav";
 import { ProjectRoute } from "@/components/layout/project-shell";
@@ -256,18 +257,18 @@ function GlyphManagerInner() {
     <div className="flex h-full flex-col overflow-hidden">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-4 py-2.5">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-sm:hidden">
           <Badge tone="success">{stats.complete} complete</Badge>
           <Badge tone="warning">{stats.incomplete} incomplete</Badge>
           <Badge>{stats.missing} missing</Badge>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <div className="relative w-48">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-48 sm:flex-none">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-subtle" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter glyphs…" className="h-7 pl-8 text-xs" />
           </div>
-          <Select value={cat} onChange={(e) => setCat(e.target.value as CharCategory | "all")} className="w-40">
+          <Select value={cat} onChange={(e) => setCat(e.target.value as CharCategory | "all")} className="w-40 max-sm:hidden">
             <option value="all">All categories</option>
             {CATEGORY_ORDER.map((c) => (
               <option key={c} value={c}>
@@ -275,7 +276,7 @@ function GlyphManagerInner() {
               </option>
             ))}
           </Select>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className="w-32">
+          <Select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className="w-32 max-sm:hidden">
             <option value="all">All status</option>
             <option value="complete">Complete</option>
             <option value="incomplete">Incomplete</option>
@@ -289,7 +290,7 @@ function GlyphManagerInner() {
       </div>
 
       {/* Bulk bar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-raised px-4 py-2">
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-line bg-raised px-4 py-2 [scrollbar-width:none] lg:flex-wrap [&>*]:shrink-0">
         <Button
           size="xs"
           variant="ghost"
@@ -332,7 +333,10 @@ function GlyphManagerInner() {
       </div>
 
       {/* Grid + Live Preview Sidebar */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <SplitView
+        mainLabel="Letters"
+        sideLabel="Live preview"
+        main={
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
             {items.map((g) => {
@@ -363,12 +367,13 @@ function GlyphManagerInner() {
                   />
                   <button
                     type="button"
-                    title="Adjust baseline, spacing & scale"
+                    title="Edit this letter"
+                    aria-label={`Edit ${g.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setQuickEditGlyphId(g.id);
                     }}
-                    className="absolute right-1 top-1 hidden rounded-xs bg-raised p-1 text-muted hover:text-fg group-hover:inline-flex"
+                    className="absolute right-1 top-1 hidden rounded-sm bg-raised p-1 text-muted hover:text-fg group-hover:inline-flex [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:p-2"
                   >
                     <PenTool className="size-3" />
                   </button>
@@ -377,7 +382,8 @@ function GlyphManagerInner() {
             })}
           </div>
         </div>
-
+        }
+        side={
         <LivePreviewSidebar
           project={project}
           onAdjustGlobalSpacing={(delta) => {
@@ -394,7 +400,8 @@ function GlyphManagerInner() {
             toast.success(`Adjusted spacing by ${delta > 0 ? `+${delta}` : delta}u`);
           }}
         />
-      </div>
+        }
+      />
 
       {(() => {
         const g = quickEditGlyphId ? project.glyphs[quickEditGlyphId] ?? null : null;

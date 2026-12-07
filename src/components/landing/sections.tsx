@@ -8,11 +8,11 @@ import { Eyebrow, GithubIcon, Reveal, trackPointer } from "./primitives";
 
 function SectionHeading({ eyebrow, title, accent, children }: { eyebrow: string; title: string; accent?: string; children?: ReactNode }) {
   return (
-    <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+    <Reveal className="mx-auto mb-9 max-w-3xl text-center lg:mb-14">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="font-editorial mt-4 text-[48px] text-fg sm:text-[68px]">
+      <h2 className="font-editorial mt-3 text-balance text-[38px] text-fg sm:text-[52px] lg:text-[60px]">
         {title}{" "}
-        {accent && <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">{accent}</span>}
+        {accent && <span className="display-hand hand-accent">{accent}</span>}
       </h2>
       {children && <p className="mt-4 text-base leading-relaxed text-muted">{children}</p>}
     </Reveal>
@@ -49,14 +49,16 @@ function FeatureCard({
     <Reveal delay={delay} className={className}>
       <article
         onPointerMove={trackPointer}
-        className="glow-card group flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-panel p-6 shadow-card transition-shadow duration-300 hover:shadow-float"
+        className="glow-card group flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-panel p-5 shadow-card transition-shadow duration-300 hover:shadow-float sm:p-6"
       >
-        <div className={cn("mb-5 flex size-10 items-center justify-center rounded-lg border transition-transform duration-300 group-hover:-translate-y-0.5 [&_svg]:size-[18px]", TONE[tone])}>
-          {icon}
+        <div className="flex items-center gap-3 sm:block">
+          <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg border transition-transform duration-300 group-hover:-translate-y-0.5 sm:mb-5 [&_svg]:size-[18px]", TONE[tone])}>
+            {icon}
+          </div>
+          <h3 className="text-lg font-semibold tracking-tight text-fg">{title}</h3>
         </div>
-        <h3 className="text-lg font-semibold tracking-tight text-fg">{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{children}</p>
-        {visual && <div className="mt-6 flex-1">{visual}</div>}
+        {visual && <div className="mt-5 flex-1 sm:mt-6">{visual}</div>}
       </article>
     </Reveal>
   );
@@ -66,15 +68,15 @@ const SHEET_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-20 px-4 py-24 sm:px-6">
+    <section id="features" className="scroll-mt-20 px-4 py-16 sm:px-6 lg:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow="Features" title="A complete type studio," accent="in a tab">
           From a phone photo to a production font file, with professional tools at every step.
         </SectionHeading>
 
-        <div className="grid gap-4 md:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
           <FeatureCard
-            className="md:col-span-4"
+            className="sm:col-span-2 lg:col-span-4"
             tone="butter"
             icon={<Signature />}
             title="Handwriting → font"
@@ -98,13 +100,13 @@ export function Features() {
           </FeatureCard>
 
           <FeatureCard
-            className="md:col-span-2"
+            className="lg:col-span-2"
             tone="blue"
             icon={<PenTool />}
             title="Real Bézier editing"
             delay={80}
             visual={
-              <svg viewBox="0 0 200 110" className="w-full" aria-hidden>
+              <svg viewBox="0 0 200 110" className="mx-auto w-full max-w-[220px] lg:max-w-none" aria-hidden>
                 <path d="M10 95 C 40 10, 90 10, 100 55 S 170 100, 190 20" fill="none" stroke="var(--fg)" strokeWidth="2.5" />
                 <line x1="10" y1="95" x2="40" y2="10" stroke="var(--handle)" strokeWidth="0.8" />
                 <line x1="100" y1="55" x2="90" y2="10" stroke="var(--handle)" strokeWidth="0.8" />
@@ -118,7 +120,7 @@ export function Features() {
           </FeatureCard>
 
           <FeatureCard
-            className="md:col-span-2"
+            className="lg:col-span-2"
             tone="lilac"
             icon={<SpellCheck2 />}
             title="Kerning that ships"
@@ -135,7 +137,7 @@ export function Features() {
           </FeatureCard>
 
           <FeatureCard
-            className="md:col-span-2"
+            className="lg:col-span-2"
             tone="mint"
             icon={<Download />}
             title="Installable exports"
@@ -153,17 +155,17 @@ export function Features() {
             Validated, installable fonts for Windows, macOS, Word, Figma, Canva and the web.
           </FeatureCard>
 
-          <FeatureCard className="md:col-span-2" icon={<Lock />} title="Private by design" delay={120}>
+          <FeatureCard className="lg:col-span-2" icon={<Lock />} title="Private by design" delay={120}>
             No accounts, no servers, no tracking. Images and fonts are processed on your device and never uploaded.
           </FeatureCard>
 
-          <FeatureCard className="md:col-span-2" icon={<FileUp />} title="SVG & image import" delay={40}>
+          <FeatureCard className="lg:col-span-2" icon={<FileUp />} title="SVG & image import" delay={40}>
             Drop in SVGs or images, trace them to vectors and assign them to characters in batches.
           </FeatureCard>
-          <FeatureCard className="md:col-span-2" icon={<Grid3x3 />} title="Glyph manager" delay={80}>
+          <FeatureCard className="lg:col-span-2" icon={<Grid3x3 />} title="Glyph manager" delay={80}>
             Organise the character set, edit letter offsets, scale and side bearings, and compose accented letters.
           </FeatureCard>
-          <FeatureCard className="md:col-span-2" icon={<Type />} title="Live specimen" delay={120}>
+          <FeatureCard className="sm:col-span-2" icon={<Type />} title="Live specimen" delay={120}>
             Preview paragraphs, sizes and pairings using the actual compiled font — never a substitute.
           </FeatureCard>
         </div>
@@ -181,10 +183,10 @@ const STEPS: { n: string; title: string; body: string; tone: Tone }[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how" className="ruled scroll-mt-20 border-y border-line bg-raised px-4 py-24 sm:px-6">
+    <section id="how" className="ruled scroll-mt-20 border-y border-line bg-raised px-4 py-16 sm:px-6 lg:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow="How it works" title="Four steps to" accent="your own font" />
-        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <ol className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-6">
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 90}>
               <div
@@ -192,8 +194,10 @@ export function HowItWorks() {
                 style={{ transform: `rotate(${[-1.6, 1.2, -0.8, 1.6][i]}deg)` }}
               >
                 <span className="tape -top-3 left-1/2 h-6 w-24 -translate-x-1/2" style={{ transform: `translateX(-50%) rotate(${[3, -4, 2, -3][i]}deg)` }} />
-                <span className="font-editorial text-5xl italic text-fg/80">{s.n}.</span>
-                <h3 className="display-hand mt-4 text-4xl text-fg">{s.title}</h3>
+                <div className="flex items-baseline gap-3 sm:block">
+                  <span className="font-editorial text-4xl italic text-fg/80 sm:text-5xl">{s.n}.</span>
+                  <h3 className="display-hand text-3xl text-fg sm:mt-4">{s.title}</h3>
+                </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
               </div>
             </Reveal>
@@ -206,17 +210,17 @@ export function HowItWorks() {
 
 export function OpenSourceBand() {
   return (
-    <section id="open-source" className="scroll-mt-20 px-4 py-24 sm:px-6">
+    <section id="open-source" className="scroll-mt-20 px-4 py-16 sm:px-6 lg:py-24">
       <Reveal className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-[20px] border border-honey bg-butter bg-sunlit px-6 py-16 text-center shadow-card sm:px-12">
+        <div className="relative overflow-hidden rounded-[20px] border border-honey bg-butter bg-sunlit px-5 py-12 text-center shadow-card sm:px-12 sm:py-16">
           <div className="bg-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,#000_10%,transparent_100%)]" />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full border border-honey bg-panel px-3 py-1 text-xs font-medium text-accent shadow-card">
               <GithubIcon className="size-3.5" /> {SITE.license} licensed · free forever
             </span>
-            <h2 className="font-editorial mx-auto mt-6 max-w-3xl text-[50px] text-fg sm:text-[76px]">
+            <h2 className="font-editorial mx-auto mt-6 max-w-3xl text-balance text-[40px] text-fg sm:text-[56px] lg:text-[68px]">
               Built in the open,{" "}
-              <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">for everyone</span>
+              <span className="display-hand hand-accent">for everyone</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted">
               No paywalls, no “Pro” tier, no sign-up. Read the code, report issues, suggest features or send a pull request.

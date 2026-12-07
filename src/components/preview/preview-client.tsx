@@ -99,7 +99,7 @@ function PreviewInner() {
         </Panel>
 
         {/* Main Editable Specimen */}
-        <section className={`rounded-md border p-6 transition-colors ${surfaceCls}`}>
+        <section className={`overflow-hidden rounded-md border p-4 transition-colors [overflow-wrap:anywhere] sm:p-6 ${surfaceCls}`}>
           <p
             style={{
               fontFamily: fontCss,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { downloadTemplate, useFilledExample } from "@/components/import-tools/template-guide";
 import { CharacterPanel, SamplePreviewDialog } from "./sample-preview";
-import { ArrowRight, Check, FileDown, ImagePlus, PenTool, ShieldCheck, Signature, Sparkles, UserX, Zap } from "lucide-react";
+import { ArrowRight, Check, FileDown, ImagePlus, PenTool, Signature, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +43,7 @@ function HandwritingTester() {
 function DeskComposition() {
   const example = useFilledExample();
   return (
-    <div aria-hidden className="relative mx-auto aspect-[4/4.4] w-full max-w-[480px] select-none">
+    <div aria-hidden className="relative mx-auto aspect-[4/4.4] w-full max-w-[340px] select-none sm:max-w-[420px] lg:max-w-[480px]">
       {/* the sheet */}
       <div className="paper-sheet absolute left-[17%] top-[2%] w-[70%] rotate-[3.5deg] rounded-[3px] p-2 transition-transform duration-700 hover:rotate-[1.5deg]">
         <span className="tape -left-8 top-5 -rotate-[38deg]" />
@@ -74,12 +74,12 @@ function DeskComposition() {
             <Check className="size-3" /> validated
           </span>
         </div>
-        <p className="display-hand mt-2 text-[64px] leading-none text-fg sm:text-[76px]">Aa</p>
-        <p className="display-hand mt-1 text-xl text-muted">The quick brown fox</p>
+        <p className="display-hand mt-2 text-[48px] leading-none text-fg sm:text-[72px]">Aa</p>
+        <p className="display-hand mt-1 truncate text-sm text-muted sm:text-base">The quick brown fox</p>
         <div className="rule-x-soft mt-3" />
         <p className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted">
           <span>Studio Geometric</span>
-          <span className="text-subtle">94 glyphs</span>
+          <span className="text-subtle max-sm:hidden">94 glyphs</span>
         </p>
       </div>
     </div>
@@ -105,20 +105,10 @@ export function Hero({
     <section className="relative overflow-hidden">
       <SamplePreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} onMakeOwn={onUpload} />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        {/* masthead */}
-        <div className="flex items-center justify-between gap-4 pt-8 text-[11px] font-medium uppercase tracking-[0.22em] text-subtle">
-          <span>№ 01 — The handwriting issue</span>
-          <span className="hidden md:inline">Free · Open source · No login</span>
-          <span className="hidden sm:inline">Made in your browser</span>
-        </div>
-        <div className="rule-x mt-3" />
-        <div className="rule-x-soft mt-[3px]" />
-
-        <div className="grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pb-20">
           {/* copy */}
-          <div className="animate-pop-in text-center lg:text-left">
-            <p className="font-editorial text-xl italic text-accent sm:text-2xl">A tiny type foundry, for your own hand.</p>
-            <h1 className="font-editorial mt-4 text-[56px] text-fg sm:text-[80px] lg:text-[92px]">
+          <div className="animate-pop-in">
+            <h1 className="font-editorial text-[clamp(2.75rem,13vw,5.25rem)] text-fg lg:text-[clamp(4rem,6.4vw,5.75rem)]">
               Turn your{" "}
               <span className="relative inline-block whitespace-nowrap">
                 <span className="display-hand relative z-10 text-[0.8em] text-accent">handwriting</span>
@@ -128,7 +118,7 @@ export function Hero({
               </span>{" "}
               into a <em>real font.</em>
             </h1>
-            <p className="drop-cap mx-auto mt-7 max-w-xl text-left text-[17px] leading-relaxed text-muted lg:mx-0">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:mt-6 sm:text-[17px]">
               Photograph a sheet of letters and the studio finds every character, traces smooth curves and hands you an installable TTF,
               OTF, WOFF or WOFF2. No account, no uploads — it all happens on your device.
             </p>
@@ -148,11 +138,11 @@ export function Hero({
                 if (f && onDropFile) onDropFile(f);
               }}
               className={cn(
-                "mt-9 rounded-2xl border-[1.5px] border-dashed p-5 text-left transition-all duration-200 sm:p-6",
+                "mt-7 rounded-2xl border-[1.5px] border-dashed p-4 transition-all duration-200 sm:p-5",
                 over ? "scale-[1.01] border-accent bg-butter" : "border-line-strong bg-panel/70 hover:border-accent-line",
               )}
             >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+              <div className="flex flex-col gap-4">
                 <div className="flex min-w-0 flex-1 items-center gap-3.5">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-honey bg-butter text-accent">
                     <ImagePlus className="size-5" />
@@ -162,35 +152,29 @@ export function Hero({
                     <p className="text-[13px] text-subtle">PNG, JPG or WebP · a phone photo works fine</p>
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button variant="primary" size="lg" icon={<ImagePlus className="size-4" />} loading={busy} className="group/btn h-11 rounded-full px-5" onClick={onUpload}>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Button variant="primary" size="lg" icon={<ImagePlus className="size-4" />} loading={busy} className="group/btn h-12 px-5 sm:h-11" onClick={onUpload}>
                     Choose a photo
                     <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
                   </Button>
-                  <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-11 rounded-full px-4" onClick={() => setPreviewOpen(true)}>
+                  <Button variant="secondary" size="lg" icon={<Sparkles className="size-4" />} className="h-12 px-4 sm:h-11" onClick={() => setPreviewOpen(true)}>
                     See a sample font
                   </Button>
                 </div>
               </div>
             </div>
 
-            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-subtle lg:justify-start">
-              <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 font-medium text-fg underline decoration-honey decoration-2 underline-offset-4 hover:decoration-accent">
+            <p className="mt-3 flex flex-wrap items-center gap-x-5 text-[13px] text-subtle">
+              <button type="button" onClick={downloadTemplate} className="inline-flex min-h-10 items-center gap-1.5 font-medium text-fg underline decoration-honey decoration-2 underline-offset-4 hover:decoration-accent">
                 <FileDown className="size-3.5" /> Printable template
               </button>
-              <button type="button" onClick={onStudio} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+              <button type="button" onClick={onStudio} className="max-sm:hidden inline-flex min-h-10 items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
                 <Signature className="size-3.5" /> Handwriting studio
               </button>
-              <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+              <button type="button" onClick={onNew} className="inline-flex min-h-10 items-center gap-1.5 font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
                 <PenTool className="size-3.5" /> Start blank
               </button>
             </p>
-
-            <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-subtle lg:justify-start">
-              <li className="flex items-center gap-1.5"><UserX className="size-3.5" /> No account</li>
-              <li className="flex items-center gap-1.5"><ShieldCheck className="size-3.5" /> Never uploaded</li>
-              <li className="flex items-center gap-1.5"><Zap className="size-3.5" /> Fonts in minutes</li>
-            </ul>
           </div>
 
           {/* desk */}
@@ -200,7 +184,7 @@ export function Hero({
         </div>
 
         {/* Fig. 1 — live specimen */}
-        <figure className="pb-20">
+        <figure className="pb-14 lg:pb-20">
           <figcaption className="mb-4 flex items-baseline justify-between gap-4">
             <span className="font-editorial text-2xl text-fg sm:text-3xl">
               <em>Fig. 1</em> — a real font, made here.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, FileUp, Keyboard, Menu as MenuIcon, Plus, Settings, Sparkles, X } from "lucide-react";
+import { ArrowRight, FileUp, Keyboard, Menu as MenuIcon, Plus, Settings, Sparkles, X } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Button, IconButton } from "@/components/ui/button";
@@ -15,7 +15,6 @@ const LINKS = [
   { id: "tester", label: "Font tester" },
   { id: "features", label: "Features" },
   { id: "how", label: "How it works" },
-  { id: "open-source", label: "Open source" },
 ];
 
 /** Warm announcement strip shown under the navigation bar. */
@@ -121,7 +120,7 @@ export function SiteHeader({
             ref={navRef}
             aria-label="Primary"
             onMouseLeave={() => setHover(null)}
-            className="relative ml-4 hidden items-center rounded-full p-1 md:flex lg:ml-6"
+            className="relative ml-3 hidden items-center rounded-full p-1 lg:flex xl:ml-6"
           >
             {/* gliding highlight that follows the hovered (or active) link */}
             <span
@@ -172,32 +171,33 @@ export function SiteHeader({
               href={SITE.github}
               target="_blank"
               rel="noreferrer"
-              className="group hidden h-8 items-center gap-2 rounded-sm px-2.5 text-sm font-medium text-muted transition-colors hover:bg-hover hover:text-fg sm:inline-flex"
+              className="hidden size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-fg sm:inline-flex"
+              aria-label="Font Studio on GitHub"
             >
               <GithubIcon className="size-4" />
-              <span className="hidden xl:inline">GitHub</span>
-              <ArrowUpRight className="hidden size-3 opacity-50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 xl:block" />
             </a>
-            <ThemeToggle />
-            <IconButton label="Keyboard shortcuts" className="hidden lg:inline-flex" onClick={onShortcuts}>
+            <span className="max-sm:hidden">
+              <ThemeToggle />
+            </span>
+            <IconButton label="Keyboard shortcuts" className="max-xl:hidden" onClick={onShortcuts}>
               <Keyboard />
             </IconButton>
             <Link
               href="/settings"
               aria-label="Settings"
               data-tip="Settings"
-              className="hidden size-8 items-center justify-center rounded-sm text-muted hover:bg-hover hover:text-fg lg:inline-flex [&_svg]:size-4"
+              className="hidden size-8 items-center justify-center rounded-sm text-muted hover:bg-hover hover:text-fg xl:inline-flex [&_svg]:size-4"
             >
               <Settings />
             </Link>
-            <span className="mx-1.5 hidden h-5 w-px bg-line lg:block" />
-            <Button variant="secondary" size="md" className="hidden sm:inline-flex" icon={<FileUp className="size-3.5" />} loading={importing} onClick={onImport}>
+            <span className="mx-1.5 hidden h-5 w-px bg-line xl:block" />
+            <Button variant="secondary" size="md" className="max-xl:hidden" icon={<FileUp className="size-3.5" />} loading={importing} onClick={onImport}>
               Import
             </Button>
-            <Button variant="primary" size="md" icon={<Plus className="size-3.5" />} onClick={onNew}>
-              <span className="hidden sm:inline">New font</span>
+            <Button variant="primary" size="md" className="max-lg:h-10 max-lg:px-3.5" icon={<Plus className="size-3.5" />} onClick={onNew}>
+              New font
             </Button>
-            <IconButton label="Open menu" className="md:hidden" onClick={() => setOpen(true)}>
+            <IconButton label="Open menu" size="lg" className="lg:hidden" onClick={() => setOpen(true)}>
               <MenuIcon />
             </IconButton>
           </div>
@@ -206,12 +206,12 @@ export function SiteHeader({
       </header>
 
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 animate-fade-in bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-x-3 top-3 animate-pop-in rounded-2xl border border-line bg-panel p-4 shadow-float">
+          <div className="absolute inset-x-3 top-3 max-h-[calc(100dvh-1.5rem)] animate-pop-in overflow-y-auto rounded-2xl sm:left-auto sm:w-96 border border-line bg-panel p-4 shadow-float">
             <div className="mb-4 flex items-center justify-between">
               <Logo />
-              <IconButton label="Close menu" onClick={() => setOpen(false)}>
+              <IconButton label="Close menu" size="lg" onClick={() => setOpen(false)}>
                 <X />
               </IconButton>
             </div>

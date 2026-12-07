@@ -51,6 +51,11 @@ export default function SvgEditorClient() {
     if (projectId && glyphParam && project?.id === projectId && project.glyphs[glyphParam]) setActiveGlyph(glyphParam);
   }, [projectId, glyphParam, project, setActiveGlyph]);
 
+  // below lg the properties panel is a drawer over the canvas: start with it closed
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1023px)").matches) useEditor.getState().set({ rightOpen: false });
+  }, []);
+
   // undo / redo + save when leaving
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -153,13 +158,14 @@ function TopBar() {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel/80 px-3 backdrop-blur-xl sm:px-4">
       <Link href="/" aria-label="Font Studio home" className="shrink-0">
-        <Logo />
+        <Logo compact className="lg:hidden" />
+        <Logo className="max-lg:hidden" />
       </Link>
       <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
       {scratch ? (
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold text-fg">SVG Editor</span>
-          <span className="hidden rounded-full border border-line px-2 py-0.5 text-2xs text-subtle md:inline">Free · runs in your browser</span>
+          <span className="truncate text-sm font-semibold text-fg max-sm:hidden">SVG Editor</span>
+          <span className="hidden rounded-full border border-line px-2 py-0.5 whitespace-nowrap text-2xs text-subtle xl:inline">Free · runs in your browser</span>
         </div>
       ) : (
         <div className="flex min-w-0 items-center gap-2">
@@ -176,7 +182,7 @@ function TopBar() {
         </div>
       )}
 
-      <div className="ml-2 flex items-center gap-0.5">
+      <div className="flex items-center gap-0.5 sm:ml-2">
         <IconButton label="Undo" shortcut={`${modKey()}Z`} disabled={!canUndo} onClick={undo}>
           <Undo2 />
         </IconButton>
@@ -187,7 +193,7 @@ function TopBar() {
 
       <div className="ml-auto flex items-center gap-1.5">
         <input ref={fileRef} type="file" accept=".svg,image/svg+xml" hidden onChange={(e) => { void openSvg(e.target.files?.[0]); e.target.value = ""; }} />
-        <Button size="md" variant="ghost" icon={<FileUp className="size-3.5" />} onClick={() => fileRef.current?.click()}>
+        <Button size="md" variant="ghost" aria-label="Open SVG" icon={<FileUp className="size-3.5" />} onClick={() => fileRef.current?.click()}>
           <span className="hidden md:inline">Open SVG</span>
         </Button>
         {scratch && hasShape && (
@@ -201,15 +207,17 @@ function TopBar() {
             <Trash2 />
           </IconButton>
         )}
-        <Button size="md" variant="secondary" icon={<Download className="size-3.5" />} disabled={!hasShape} onClick={download}>
+        <Button size="md" variant="secondary" aria-label="Download .svg" icon={<Download className="size-3.5" />} disabled={!hasShape} onClick={download}>
           <span className="hidden sm:inline">.svg</span>
         </Button>
         {scratch && (
-          <Button size="md" variant="primary" icon={<Send className="size-3.5" />} disabled={!hasShape} onClick={() => setSendOpen(true)}>
+          <Button size="md" variant="primary" aria-label="Use in a font" icon={<Send className="size-3.5" />} disabled={!hasShape} onClick={() => setSendOpen(true)}>
             <span className="hidden sm:inline">Use in a font</span>
           </Button>
         )}
-        <ThemeToggle />
+        <span className="max-sm:hidden">
+          <ThemeToggle />
+        </span>
       </div>
 
       {scratch && glyph && <SendToFontDialog open={sendOpen} onClose={() => setSendOpen(false)} glyph={glyph} />}

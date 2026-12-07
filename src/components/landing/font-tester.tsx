@@ -71,13 +71,13 @@ export function FontTester() {
   const active = fonts.find((f) => f.id === activeId) ?? null;
 
   return (
-    <section id="tester" className="scroll-mt-20 px-4 py-20 sm:px-6">
+    <section id="tester" className="scroll-mt-20 px-4 py-16 sm:px-6 lg:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal className="mx-auto mb-10 max-w-2xl text-center">
           <Eyebrow>Font tester</Eyebrow>
-          <h2 className="font-editorial mt-4 text-[46px] text-fg sm:text-[64px]">
+          <h2 className="font-editorial mt-3 text-balance text-[38px] text-fg sm:text-[52px] lg:text-[60px]">
             Try any font file{" "}
-            <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">before you use it</span>
+            <span className="display-hand hand-accent">before you use it</span>
           </h2>
           <p className="mt-3 text-base text-muted">
             Drop a .ttf, .otf, .woff or .woff2 — like the one you just downloaded — and type with it. It stays on your device.
@@ -101,7 +101,7 @@ export function FontTester() {
           }}
           className={cn("rounded-[20px] border bg-panel p-4 shadow-card transition-colors sm:p-6", over ? "border-accent bg-butter" : "border-line")}
         >
-          <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className={cn("mb-4 flex-wrap items-center gap-2", fonts.length ? "flex" : "hidden")}>
             {fonts.map((f) => (
               <span
                 key={f.id}
@@ -120,26 +120,27 @@ export function FontTester() {
                 </button>
               </span>
             ))}
-            <Button variant={fonts.length ? "secondary" : "primary"} size="md" icon={<Upload className="size-3.5" />} loading={loading} onClick={() => inputRef.current?.click()}>
-              {fonts.length ? "Add another font" : "Choose a font file"}
+            <Button variant="secondary" size="md" icon={<Upload className="size-3.5" />} loading={loading} onClick={() => inputRef.current?.click()}>
+              Add another font
             </Button>
             {fonts.length > 1 && <span className="text-2xs text-subtle">Click a file to switch and compare</span>}
           </div>
 
-          <TypeTester
-            family={active?.family ?? null}
-            value={tester}
-            onChange={setTester}
-            empty={
-              <button type="button" onClick={() => inputRef.current?.click()} className="flex flex-col items-center gap-3 text-muted">
-                <span className="flex size-14 items-center justify-center rounded-2xl border border-honey bg-butter text-accent">
-                  <Upload className="size-6" />
-                </span>
-                <span className="text-base font-semibold text-fg">{over ? "Drop to test" : "Drop a font file here"}</span>
-                <span className="text-xs">TTF · OTF · WOFF · WOFF2 — never uploaded</span>
-              </button>
-            }
-          />
+          {active ? (
+            <TypeTester family={active.family} value={tester} onChange={setTester} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-2xl border-[1.5px] border-dashed border-line-strong bg-raised p-6 text-muted transition-colors hover:border-accent-line hover:bg-butter lg:min-h-72"
+            >
+              <span className="flex size-14 items-center justify-center rounded-2xl border border-honey bg-butter text-accent">
+                <Upload className="size-6" />
+              </span>
+              <span className="text-base font-semibold text-fg">{over ? "Drop to test" : "Choose or drop a font file"}</span>
+              <span className="text-xs">TTF, OTF, WOFF or WOFF2. Never uploaded.</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -37,23 +37,14 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: "Free SVG editor", href: "/svg-editor" },
     ],
   },
-  {
-    title: "Formats",
-    links: [
-      { label: "TrueType (.ttf)", href: "#features" },
-      { label: "OpenType (.otf)", href: "#features" },
-      { label: "WOFF & WOFF2", href: "#features" },
-      { label: "Project files (.json)", href: "#projects" },
-    ],
-  },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-raised">
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-16 sm:px-6">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
-          <div>
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6 lg:pt-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:gap-12">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
               A free, open-source font studio that runs entirely in your browser. No login, no uploads, no limits.
@@ -72,18 +63,18 @@ export function SiteFooter() {
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-fg">{col.title}</h3>
-              <ul className="mt-4 flex flex-col gap-2.5">
+              <ul className="mt-3 flex flex-col">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.external ? (
-                      <a href={l.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 text-sm text-subtle transition-colors hover:text-fg">
+                      <a href={l.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 py-1.5 text-sm text-subtle transition-colors hover:text-fg">
                         {l.label}
                         <ArrowUpRight className="size-3 opacity-0 transition-opacity group-hover:opacity-60" />
                       </a>
                     ) : l.href.startsWith("#") ? (
-                      <a href={l.href} className="text-sm text-subtle transition-colors hover:text-fg">{l.label}</a>
+                      <a href={l.href} className="inline-block py-1.5 text-sm text-subtle transition-colors hover:text-fg">{l.label}</a>
                     ) : (
-                      <Link href={l.href} className="text-sm text-subtle transition-colors hover:text-fg">{l.label}</Link>
+                      <Link href={l.href} className="inline-block py-1.5 text-sm text-subtle transition-colors hover:text-fg">{l.label}</Link>
                     )}
                   </li>
                 ))}
@@ -93,7 +84,7 @@ export function SiteFooter() {
         </div>
 
         {/* oversized wordmark */}
-        <div aria-hidden className="font-editorial pointer-events-none mt-16 select-none whitespace-nowrap text-center text-[19vw] italic leading-[0.85] text-fg/[0.07] lg:text-[220px]">
+        <div aria-hidden className="font-editorial pointer-events-none mt-10 select-none lg:mt-16 whitespace-nowrap text-center text-[19vw] italic leading-[0.85] text-fg/[0.07] lg:text-[220px]">
           Font Studio
         </div>
 

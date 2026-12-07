@@ -185,6 +185,8 @@ function GlobalShortcuts({ onHelp }: { onHelp: () => void }) {
   return null;
 }
 
+const MOBILE_TABS: Section[] = ["handwriting", "glyphs", "preview", "export"];
+
 export function ProjectShell({ section, children, actions, title }: { section: Section; children: ReactNode; actions?: ReactNode; title?: string }) {
   const projectId = useProject((s) => s.project!.id);
   const canUndo = useProject((s) => s.past.length > 0);
@@ -297,9 +299,9 @@ export function ProjectShell({ section, children, actions, title }: { section: S
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-bg px-3">
-          <IconButton label="Open navigation" className="md:hidden" onClick={() => setNavOpen(true)}>
-            <MenuIcon />
-          </IconButton>
+          <Link href="/" aria-label="Home" className="mr-1 flex size-10 shrink-0 items-center justify-center md:hidden">
+            <LogoMark className="size-8" />
+          </Link>
           <div className="flex min-w-0 items-center gap-1">
             <ProjectName />
             <span className="hidden text-faint lg:inline">/</span>
@@ -321,13 +323,42 @@ export function ProjectShell({ section, children, actions, title }: { section: S
             className="group flex shrink-0 items-center justify-center gap-2 border-b border-honey bg-butter bg-sunlit px-4 py-2 text-[13px] font-medium text-accent"
           >
             <Signature className="size-4" />
-            No letters yet — everything here works on your letters. Start by uploading your handwriting
+            <span className="sm:hidden">No letters yet. Upload your handwriting</span>
+            <span className="hidden sm:inline">No letters yet — everything here works on your letters. Start by uploading your handwriting</span>
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         )}
         <main className="relative min-h-0 flex-1">
           <ErrorBoundary label={`${current.label} crashed`}>{children}</ErrorBoundary>
         </main>
+
+        {/* Phone tab bar: the main path, with everything else under More */}
+        <nav aria-label="Main steps" className="grid shrink-0 grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden">
+          {MOBILE_TABS.map((id) => {
+            const n = PROJECT_NAV.find((x) => x.id === id)!;
+            const Icon = n.icon;
+            const active = id === section;
+            return (
+              <Link
+                key={id}
+                href={`${n.href}${q}`}
+                aria-current={active ? "page" : undefined}
+                className={cn("flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-accent" : "text-subtle")}
+              >
+                <Icon className="size-5" strokeWidth={active ? 2.2 : 1.8} />
+                {n.short}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            className={cn("flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium", MOBILE_TABS.includes(section) ? "text-subtle" : "text-accent")}
+          >
+            <MenuIcon className="size-5" strokeWidth={1.8} />
+            More
+          </button>
+        </nav>
       </div>
     </div>
   );

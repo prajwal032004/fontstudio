@@ -53,20 +53,20 @@ export const MORE_TOOLS: {
 /** Cross-links to the author's other free, no-login tools. */
 export function MoreTools() {
   return (
-    <section id="more-tools" className="scroll-mt-20 px-4 pb-24 sm:px-6">
+    <section id="more-tools" className="scroll-mt-20 px-4 pb-16 sm:px-6 lg:pb-24">
       <div className="mx-auto max-w-6xl">
         <Reveal className="mx-auto mb-10 max-w-2xl text-center">
           <Eyebrow>From the same maker</Eyebrow>
-          <h2 className="font-editorial mt-4 text-[46px] text-fg sm:text-[64px]">
+          <h2 className="font-editorial mt-3 text-balance text-[38px] text-fg sm:text-[52px] lg:text-[60px]">
             More free tools{" "}
-            <span className="display-hand inline-block whitespace-nowrap text-[1.15em] font-normal text-accent">by Prajwal</span>
+            <span className="display-hand hand-accent">by Prajwal</span>
           </h2>
           <p className="mt-3 text-base text-muted">Same promise as Font Studio: free, no login, and private — everything runs in your browser.</p>
         </Reveal>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {MORE_TOOLS.map((t, i) => (
-            <Reveal key={t.name} delay={i * 90}>
+            <Reveal key={t.name} delay={i * 90} className={i === MORE_TOOLS.length - 1 ? "md:col-span-2 lg:col-span-1" : undefined}>
               <a
                 href={t.url}
                 target="_blank"

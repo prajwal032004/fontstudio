@@ -230,7 +230,7 @@ function DashboardInner() {
         onNew={() => setNewOpen(true)}
       />
 
-      <main id="projects" className="mx-auto flex max-w-6xl scroll-mt-20 flex-col gap-10 px-4 py-20 sm:px-6">
+      <main id="projects" className="mx-auto flex max-w-6xl scroll-mt-20 flex-col gap-10 px-4 py-14 sm:px-6 lg:py-20">
         {error && (
           <div className="rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-xs text-danger">
             Could not open saved projects: {error}
@@ -243,12 +243,12 @@ function DashboardInner() {
             <div>
               <Eyebrow>Your workspace</Eyebrow>
               <div className="mt-2 flex items-center gap-2.5">
-                <h2 className="font-editorial text-[44px] text-fg">Your <em>projects</em></h2>
+                <h2 className="font-editorial text-[38px] text-fg sm:text-[44px]">Your <em>projects</em></h2>
                 <Badge>{projects ? projects.length : "…"}</Badge>
               </div>
               <p className="mt-1 text-sm text-subtle">Saved privately in this browser — nothing is uploaded.</p>
             </div>
-            <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <div className="relative w-full sm:w-56">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-subtle" />
                 <Input
@@ -263,7 +263,7 @@ function DashboardInner() {
                 aria-label="Sort projects"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortBy)}
-                className="w-36"
+                className="w-36 shrink-0"
               >
                 <option value="updated">Last edited</option>
                 <option value="name">Family name</option>

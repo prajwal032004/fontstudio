@@ -54,7 +54,7 @@ export function CharacterPanel({ className }: { className?: string }) {
                 setCh(s.chars[0]);
               }}
               className={cn(
-                "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                "rounded-full px-3 py-2 text-xs font-medium transition-colors lg:py-1",
                 set === i ? "bg-primary text-on-primary" : "text-muted hover:bg-hover hover:text-fg",
               )}
             >
@@ -62,7 +62,7 @@ export function CharacterPanel({ className }: { className?: string }) {
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-9 gap-1 sm:grid-cols-13">
+        <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-9 lg:grid-cols-13 lg:gap-1">
           {Array.from(SETS[set].chars).map((c) => (
             <button
               key={c}

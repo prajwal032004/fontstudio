@@ -112,6 +112,9 @@ function HandwritingInner() {
   const [assignMode, setAssignMode] = useState<"lines" | "guided" | "grid">("lines");
   const [guidedIdx, setGuidedIdx] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
+  /** Below lg each step shows either the work area or its side panel; a new step starts on the work area. */
+  const [sideStep, setSideStep] = useState<number | null>(null);
+  const sideOpen = sideStep === step;
   const [sequenceText, setSequenceText] = useState("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?.,&@");
 
   // Step 5 & 6: vectorize
@@ -181,6 +184,9 @@ function HandwritingInner() {
       c.height = Math.max(1, Math.round(img.height * scale));
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       setSrcCanvas(c);
+      // start with the whole width of the sheet visible
+      const room = window.innerWidth - (window.innerWidth >= 1024 ? 440 : window.innerWidth >= 768 ? 116 : 36);
+      setZoom(Math.min(1, Math.floor((room / c.width) * 100) / 100));
       setFileName(file.name);
       setRotation(0);
       setPrepOpts((o) => ({ ...o, deskewAngle: 0 }));
@@ -567,7 +573,8 @@ function HandwritingInner() {
                   onClick={() => setStep(idx)}
                   aria-current={current ? "step" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-3 text-xs transition-colors disabled:opacity-40",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 text-xs transition-colors disabled:opacity-40",
+                    current ? "pr-3" : "pr-1 md:pr-3",
                     current
                       ? "border-transparent bg-primary font-medium text-on-primary shadow-card"
                       : done
@@ -583,7 +590,7 @@ function HandwritingInner() {
                   >
                     {done ? <Check className="size-3" /> : idx + 1}
                   </span>
-                  {label}
+                  <span className={cn(!current && "max-md:sr-only")}>{label}</span>
                 </button>
               </li>
             );
@@ -635,7 +642,22 @@ function HandwritingInner() {
       {/* Main Content */}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left: Workspace / Canvas */}
-        <div className="min-h-0 flex-1 overflow-auto bg-[var(--canvas-bg)] p-4">
+        {step >= 1 && (
+          <div className="grid shrink-0 grid-cols-2 gap-1 border-b border-line bg-raised p-1.5 lg:hidden">
+            {[false, true].map((v) => (
+              <button
+                key={String(v)}
+                type="button"
+                aria-pressed={sideOpen === v}
+                onClick={() => setSideStep(v ? step : null)}
+                className={cn("h-10 rounded-md text-[13px] font-medium transition-colors", sideOpen === v ? "bg-panel text-fg shadow-card" : "text-subtle")}
+              >
+                {v ? (step >= 4 ? "Live preview" : step === 3 ? "Options" : "Adjust") : step >= 3 ? "Letters" : "Your sheet"}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className={cn("min-h-0 min-w-0 flex-1 overflow-auto bg-[var(--canvas-bg)] p-4", step >= 1 && sideOpen && "max-lg:hidden")}>
           {!srcCanvas ? (
             <div className="mx-auto mt-6 max-w-2xl text-center">
               <h2 className="font-display-sans text-[28px] text-fg sm:text-[36px]">
@@ -679,7 +701,7 @@ function HandwritingInner() {
           ) : step <= 2 ? (
             <div className="flex flex-col items-center gap-3">
               <div className="flex items-center gap-2 rounded-sm border border-line bg-panel px-2.5 py-1 text-xs">
-                <IconButton label="Zoom out" size="sm" onClick={() => setZoom((z) => Math.max(0.25, z - 0.15))}>
+                <IconButton label="Zoom out" size="sm" onClick={() => setZoom((z) => Math.max(0.1, z - 0.15))}>
                   <ZoomOut />
                 </IconButton>
                 <span className="font-mono text-2xs text-muted">{Math.round(zoom * 100)}%</span>
@@ -983,6 +1005,7 @@ function HandwritingInner() {
 
         {/* Right: Step Controls OR Live Preview Sidebar in Step 5/6 */}
         {step >= 4 ? (
+          <div className={cn("min-h-0 lg:block lg:flex-none", sideOpen ? "flex-1" : "hidden")}>
           <LivePreviewSidebar
             project={livePreviewProject}
             onAdjustGlobalSpacing={(delta) => {
@@ -1000,8 +1023,9 @@ function HandwritingInner() {
               toast.success(`Adjusted spacing by ${delta > 0 ? `+${delta}` : delta}u`);
             }}
           />
+          </div>
         ) : (
-        <aside className="w-full shrink-0 overflow-y-auto border-t border-line bg-panel p-4 lg:w-76 lg:border-l lg:border-t-0">
+        <aside className={cn("w-full shrink-0 overflow-y-auto border-t border-line bg-panel p-4 max-lg:flex-1 lg:w-76 lg:border-l lg:border-t-0", (step === 0 || !sideOpen) && "max-lg:hidden")}>
           {step === 0 && (
             <div className="flex flex-col gap-3">
               <SectionTitle>Step 1 — Upload Sheet</SectionTitle>

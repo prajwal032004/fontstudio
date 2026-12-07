@@ -538,28 +538,24 @@ input[type="range"].fs-range::-moz-range-thumb {
   letter-spacing: -0.02em;
 }
 
-/* paper grain: fixed SVG noise layered over the landing */
+/* Paper grain. Painted behind the children (z-index -1 inside an isolated
+   stacking context) so it never changes their positioning: the header stays
+   sticky and the menu stays fixed. */
 .grain {
   position: relative;
   isolation: isolate;
 }
-.grain::after {
+.grain::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
-  z-index: 0;
   opacity: 0.35;
-  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.22 0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
-.dark .grain::after {
-  mix-blend-mode: screen;
+.dark .grain::before {
   opacity: 0.18;
-}
-.grain > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* faint notebook rules */
@@ -567,16 +563,12 @@ input[type="range"].fs-range::-moz-range-thumb {
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, color-mix(in oklab, var(--accent) 12%, transparent) 31px, color-mix(in oklab, var(--accent) 12%, transparent) 32px);
 }
 
-/* hairline editorial rules */
-.rule-x {
-  height: 1px;
-  background: color-mix(in oklab, var(--ink-rule, var(--fg)) 85%, transparent);
-}
 .rule-x-soft {
   height: 1px;
   background: var(--line-strong);
 }
 
+@layer components {
 /* strip of washi tape stuck across a corner */
 .tape {
   position: absolute;
@@ -590,6 +582,7 @@ input[type="range"].fs-range::-moz-range-thumb {
 }
 .dark .tape {
   background: rgb(253 230 138 / 0.22);
+}
 }
 
 /* paper sheet with a soft lift */
@@ -614,12 +607,20 @@ input[type="range"].fs-range::-moz-range-thumb {
   to { stroke-dashoffset: 0; }
 }
 
-/* drop cap for editorial paragraphs */
-.drop-cap::first-letter {
-  font-family: var(--font-editorial), Georgia, serif;
-  float: left;
-  font-size: 3.6em;
-  line-height: 0.8;
-  padding: 0.08em 0.1em 0 0;
+/* handwritten half of a section heading: wraps on small screens */
+.hand-accent {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 0.78em;
+  line-height: 1.15;
   color: var(--accent);
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px */
+@media (pointer: coarse) and (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
