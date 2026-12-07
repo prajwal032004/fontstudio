@@ -19,7 +19,7 @@ import { createProject } from "@/lib/font-engine/project";
 import { buildSampleProject, SAMPLE_SPECS, type SampleSpec } from "@/lib/font-engine/sample-font";
 import { setPendingHandwritingFile } from "@/lib/image-processing/pending-sheet";
 import { duplicateProject, exportProjectFile, importProjectFromFile, removeProject, renameProject } from "@/lib/storage/actions";
-import { saveProject } from "@/lib/storage/db";
+import { listUnfinishedSheets, saveProject } from "@/lib/storage/db";
 import { formatBytes, timeAgo } from "@/lib/utils";
 import { AnnouncementBar, SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -56,6 +56,7 @@ function DashboardInner() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<ProjectMeta | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [unfinished, setUnfinished] = useState<ProjectMeta[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<ProjectMeta | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sheetInputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +90,7 @@ function DashboardInner() {
   };
   /** Projects without any letters yet open on the handwriting step, where everything starts. */
   const openProject = (p: ProjectMeta) => {
-    if (p.completedCount === 0) router.push(`/import/handwriting?project=${encodeURIComponent(p.id)}`);
+    if (!p.thumbnail) router.push(`/import/handwriting?project=${encodeURIComponent(p.id)}`);
     else openEditor(p.id);
   };
 
@@ -158,6 +159,16 @@ function DashboardInner() {
       setBusyKey(null);
     }
   };
+
+  // sheets uploaded in this tab whose letters haven't been added to a font yet
+  useEffect(() => {
+    if (!projects) return;
+    let alive = true;
+    void listUnfinishedSheets().then((list) => alive && setUnfinished(list));
+    return () => {
+      alive = false;
+    };
+  }, [projects]);
 
   // honour links like /#tester once the page has rendered
   useEffect(() => {
@@ -271,6 +282,23 @@ function DashboardInner() {
               </Select>
             </div>
           </div>
+
+          {unfinished.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-honey bg-butter px-4 py-3">
+              <div className="min-w-0 flex-1 basis-52">
+                <p className="truncate text-sm font-semibold text-fg">Unfinished sheet: {p.familyName}</p>
+                <p className="text-xs text-muted">Add its letters to keep it. Closing this tab discards it.</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(p)}>
+                  Discard
+                </Button>
+                <Button variant="primary" size="sm" onClick={() => openProject(p)}>
+                  Continue
+                </Button>
+              </div>
+            </div>
+          ))}
 
           {!projects ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading your projects">

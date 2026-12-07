@@ -315,6 +315,9 @@ input[type="range"].fs-range::-moz-range-thumb {
     z-index: 60;
     animation: fade-in 120ms ease-out 350ms both;
   }
+  [data-tip][aria-expanded="true"]:hover::after {
+    content: none;
+  }
   [data-tip][data-tip-side="right"]:hover::after {
     left: calc(100% + 8px);
     top: 50%;

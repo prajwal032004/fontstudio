@@ -15,6 +15,8 @@ import { contoursToPathD } from "@/lib/svg-engine/path-data";
 import { glyphByUnicode, glyphStatus, projectStats } from "@/lib/font-engine/project";
 import { transformContour } from "@/lib/font-engine/geometry";
 import { normalizeProject } from "@/lib/project-io/normalize";
+import { draftIds, getDraft, isUntouched, putDraft, removeDraft } from "./drafts";
+import { clearStudioSnapshot, loadStudioSnapshot } from "./studio-session";
 
 export interface SnapshotRecord {
   id?: number;
@@ -104,6 +106,8 @@ function approxSize(p: FontProject) {
 }
 
 export async function saveProject(p: FontProject, opts: { isSample?: boolean; forceSnapshot?: boolean } = {}): Promise<ProjectMeta> {
+  // a project nobody has worked on yet stays in this tab only
+  if (isUntouched(p) && putDraft(p)) return buildMeta(p, 0, opts.isSample);
   const d = db();
   const size = approxSize(p);
   const existingMeta = await d.meta.get(p.id);
@@ -119,6 +123,7 @@ export async function saveProject(p: FontProject, opts: { isSample?: boolean; fo
       if (excess > 0) await d.snapshots.bulkDelete(all.slice(0, excess).map((s) => s.id!));
     }
   });
+  removeDraft(p.id);
   return meta;
 }
 
@@ -146,12 +151,48 @@ export async function loadProject(id: string): Promise<LoadResult | null> {
       // try an older snapshot
     }
   }
-  return null;
+  const draft = getDraft(id);
+  return draft ? { project: normalizeProject(draft), recoveredFromSnapshot: false } : null;
+}
+
+/** Projects created in this tab that have not been worked on yet. */
+export async function listDrafts(): Promise<ProjectMeta[]> {
+  const metas: ProjectMeta[] = [];
+  for (const id of draftIds()) {
+    const r = await loadProject(id).catch(() => null);
+    if (r) metas.push(buildMeta(r.project, 0));
+  }
+  return metas.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** Drafts with a handwriting sheet still being worked on in this tab. */
+export async function listUnfinishedSheets(): Promise<ProjectMeta[]> {
+  const drafts = await listDrafts();
+  const snaps = await Promise.all(drafts.map((m) => loadStudioSnapshot(m.id)));
+  return drafts.filter((_, i) => snaps[i]?.image);
+}
+
+/** Earlier versions stored every new project straight away; clear out the ones that were never used. */
+async function dropIfUntouched(meta: ProjectMeta): Promise<boolean> {
+  if (meta.thumbnail || meta.createdAt !== meta.updatedAt) return false;
+  const p = await db().projects.get(meta.id);
+  try {
+    if (!p || !isUntouched(p)) return false;
+  } catch {
+    return false; // damaged record: leave it for snapshot recovery
+  }
+  // keep it reachable if its sheet is still being worked on in this tab
+  if ((await loadStudioSnapshot(meta.id))?.image && !putDraft(p)) return false;
+  await deleteRecords(meta.id);
+  return true;
 }
 
 export async function listProjects(): Promise<ProjectMeta[]> {
   const d = db();
-  const metas = await d.meta.orderBy("updatedAt").reverse().toArray();
+  const metas: ProjectMeta[] = [];
+  for (const m of await d.meta.orderBy("updatedAt").reverse().toArray()) {
+    if (!(await dropIfUntouched(m))) metas.push(m);
+  }
   // repair listing records for projects that exist without meta
   const ids = new Set(metas.map((m) => m.id));
   const allIds = (await d.projects.toCollection().primaryKeys()) as string[];
@@ -164,6 +205,12 @@ export async function listProjects(): Promise<ProjectMeta[]> {
 }
 
 export async function deleteProject(id: string) {
+  removeDraft(id);
+  await clearStudioSnapshot(id);
+  await deleteRecords(id);
+}
+
+async function deleteRecords(id: string) {
   const d = db();
   await d.transaction("rw", d.projects, d.meta, d.snapshots, async () => {
     await d.projects.delete(id);
@@ -177,6 +224,7 @@ export async function listSnapshots(projectId: string) {
 }
 
 export async function clearAllData() {
+  draftIds().forEach(removeDraft);
   const d = db();
   await d.transaction("rw", d.projects, d.meta, d.snapshots, async () => {
     await d.projects.clear();

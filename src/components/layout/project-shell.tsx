@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowRight, Signature, CloudOff, Loader2, Menu as MenuIcon, Redo2, Undo2, X, Check, Keyboard } from "lucide-react";
 import { useProject } from "@/stores/project-store";
+import { isUntouched } from "@/lib/storage/drafts";
 import { buildPreviewFont, resetPreviewFont } from "@/stores/preview-font-store";
 import { cn, isTypingTarget, modKey } from "@/lib/utils";
 import { IconButton } from "@/components/ui/button";
@@ -70,8 +71,11 @@ function SaveIndicator() {
   const saveState = useProject((s) => s.saveState);
   const err = useProject((s) => s.saveError);
   const save = useProject((s) => s.save);
+  const untouched = useProject((s) => !!s.project && isUntouched(s.project));
   const map = {
-    saved: { icon: <Check className="size-3" />, text: "Saved", cls: "text-subtle" },
+    saved: untouched
+      ? { icon: <span className="size-1.5 rounded-full bg-faint" />, text: "Not saved yet", cls: "text-subtle" }
+      : { icon: <Check className="size-3" />, text: "Saved", cls: "text-subtle" },
     dirty: { icon: <span className="size-1.5 rounded-full bg-warning" />, text: "Unsaved", cls: "text-muted" },
     saving: { icon: <Loader2 className="size-3 animate-spin" />, text: "Saving", cls: "text-muted" },
     error: { icon: <AlertTriangle className="size-3" />, text: "Save failed", cls: "text-danger" },
@@ -79,7 +83,7 @@ function SaveIndicator() {
   return (
     <button
       onClick={() => void save()}
-      title={err ?? `Saved in this browser. ${modKey()}+S to save now.`}
+      title={err ?? (untouched ? "Saves by itself as soon as you add or change something." : `Saved in this browser. ${modKey()}+S to save now.`)}
       className={cn("hidden h-6 items-center gap-1.5 rounded-xs px-1.5 text-2xs transition-colors hover:bg-hover sm:inline-flex", map.cls)}
     >
       {map.icon}
@@ -146,7 +150,9 @@ function GlobalShortcuts({ onHelp }: { onHelp: () => void }) {
       if (mod && k === "s") {
         e.preventDefault();
         void useProject.getState().save().then(() => {
-          if (useProject.getState().saveState === "saved") toast.success("Project saved", "Stored locally in this browser.");
+          const { project, saveState } = useProject.getState();
+          if (project && isUntouched(project)) toast("Nothing to save yet", { description: "It saves by itself once you add or change something." });
+          else if (saveState === "saved") toast.success("Project saved", "Stored locally in this browser.");
         });
         return;
       }

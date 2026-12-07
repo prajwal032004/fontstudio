@@ -7,7 +7,7 @@ import { ArrowLeft, Download, FileUp, Redo2, Send, Trash2, Undo2 } from "lucide-
 import type { Glyph, ProjectMeta } from "@/types/font";
 import { useEditor } from "@/stores/editor-store";
 import { useProject } from "@/stores/project-store";
-import { listProjects, loadProject, saveProject } from "@/lib/storage/db";
+import { listDrafts, listProjects, loadProject, saveProject } from "@/lib/storage/db";
 import { contoursToPathD } from "@/lib/svg-engine/path-data";
 import { importSvgText } from "@/lib/svg-engine/svg-import";
 import { SCRATCH_GLYPH_ID, buildScratchProject, isScratchProject, scaleContours } from "@/lib/svg-engine/scratch";
@@ -238,7 +238,9 @@ function SendToFontDialog({ open, onClose, glyph }: { open: boolean; onClose: ()
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    void listProjects().then((list) => {
+    // fonts just created in this tab count too, even before their first letter
+    void Promise.all([listDrafts(), listProjects()]).then(([drafts, saved]) => {
+      const list = [...drafts, ...saved];
       if (!alive) return;
       setProjects(list);
       setPid((cur) => cur || list[0]?.id || "");
