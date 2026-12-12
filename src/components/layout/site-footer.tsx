@@ -1,13 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight, Heart } from "lucide-react";
 import { ThemeSegmented } from "@/components/theme/theme-toggle";
 import { SITE } from "@/lib/site";
+import { MORE_TOOLS } from "@/components/landing/more-tools";
 import { GithubIcon } from "@/components/landing/primitives";
 import { Logo } from "./logo";
 
-const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean; icon?: string }[] }[] = [
   {
     title: "Product",
     links: [
@@ -29,12 +31,9 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     ],
   },
   {
-    title: "More tools",
+    title: "More free tools",
     links: [
-      { label: "Crawlora — SEO audit", href: "https://crawlora-website.vercel.app", external: true },
-      { label: "UTLIO — PDF & image tools", href: "https://utilio-six.vercel.app/", external: true },
-      { label: "Postcraft — email composer", href: "https://postcraft-plum.vercel.app/", external: true },
-      { label: "Free SVG editor", href: "/svg-editor" },
+      ...MORE_TOOLS.map((t) => ({ label: `${t.name} — ${t.short}`, href: t.url, external: true, icon: t.icon })),
     ],
   },
 ];
@@ -61,13 +60,14 @@ export function SiteFooter() {
             </a>
           </div>
           {COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
+            <nav key={col.title} aria-label={col.title} className="last:col-span-2 md:last:col-span-1">
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-fg">{col.title}</h3>
               <ul className="mt-3 flex flex-col">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.external ? (
                       <a href={l.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 py-1.5 text-sm text-subtle transition-colors hover:text-fg">
+                        {l.icon && <Image src={l.icon} alt="" width={20} height={20} className="mr-1.5 size-5 shrink-0" />}
                         {l.label}
                         <ArrowUpRight className="size-3 opacity-0 transition-opacity group-hover:opacity-60" />
                       </a>
