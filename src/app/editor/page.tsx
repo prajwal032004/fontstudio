@@ -1,24 +1,14 @@
-"use client";
-
-import { Suspense, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import LetterEditorClient from "@/components/editor/letter-editor-client";
 import { LoadingScreen } from "@/components/ui/misc";
 
-/** The glyph editor moved to /svg-editor; keep old links working. */
-function Redirect() {
-  const router = useRouter();
-  const params = useSearchParams();
-  useEffect(() => {
-    const q = params.toString();
-    router.replace(`/svg-editor${q ? `?${q}` : ""}`);
-  }, [params, router]);
-  return <LoadingScreen label="Opening SVG editor" />;
-}
+export const metadata: Metadata = { title: "Edit letter", robots: { index: false, follow: true } };
 
-export default function EditorRedirect() {
+export default function EditorPage() {
   return (
-    <Suspense fallback={<LoadingScreen label="Opening SVG editor" />}>
-      <Redirect />
+    <Suspense fallback={<LoadingScreen label="Opening letter" />}>
+      <LetterEditorClient />
     </Suspense>
   );
 }

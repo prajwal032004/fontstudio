@@ -37,12 +37,11 @@ export const PROJECT_NAV: NavItem[] = [
 export const SETTINGS_NAV = { label: "Settings", href: "/settings", icon: Settings };
 
 export function projectHref(section: Section, projectId: string) {
-  // the vector editor lives on its own page now (/svg-editor)
-  const href = section === "editor" ? "/svg-editor" : PROJECT_NAV.find((n) => n.id === section)!.href;
+  const href = section === "editor" ? "/editor" : PROJECT_NAV.find((n) => n.id === section)!.href;
   return `${href}?project=${encodeURIComponent(projectId)}`;
 }
 
-/** Open one letter of a font in the SVG editor. */
+/** Open one letter of a font in the letter editor. */
 export function letterEditorHref(projectId: string, glyphId: string) {
-  return `/svg-editor?project=${encodeURIComponent(projectId)}&glyph=${encodeURIComponent(glyphId)}`;
+  return `/editor?project=${encodeURIComponent(projectId)}&glyph=${encodeURIComponent(glyphId)}`;
 }

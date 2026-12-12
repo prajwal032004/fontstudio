@@ -211,7 +211,7 @@ export function Hero({
         <div className="marquee flex w-max gap-10 whitespace-nowrap">
           {[0, 1].map((k) => (
             <div key={k} className="flex gap-10" aria-hidden={k === 1}>
-              {["TrueType", "OpenType", "WOFF & WOFF2", "Kerning", "Bézier curves", "Handwriting tracing", "SVG editor", "Live specimen", "MIT licensed"].map((t) => (
+              {["TrueType", "OpenType", "WOFF & WOFF2", "Kerning", "Bézier curves", "Handwriting tracing", "Live specimen", "MIT licensed"].map((t) => (
                 <span key={t} className="font-editorial flex items-center gap-10 text-2xl italic text-muted">
                   {t}
                   <span className="not-italic text-accent">❦</span>

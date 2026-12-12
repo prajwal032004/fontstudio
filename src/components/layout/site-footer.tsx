@@ -17,7 +17,6 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: "How it works", href: "#how" },
       { label: "Your projects", href: "#projects" },
       { label: "Font tester", href: "#tester" },
-      { label: "SVG editor", href: "/svg-editor" },
       { label: "Settings", href: "/settings" },
     ],
   },

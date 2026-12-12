@@ -67,7 +67,7 @@ const TOOLS: { id: Tool; label: string; short: string; key: string; icon: typeof
 
 const isSimpleTool = (t: Tool) => TOOLS.some((x) => x.id === t && x.simple);
 
-/** The vector editor body. `standalone` hides the letter library and font preview (SVG editor page). */
+/** The vector editor body. `standalone` hides the letter library and font preview (single-letter page). */
 export function EditorContent({ standalone = false }: { standalone?: boolean }) {
   const project = useProject((s) => s.project);
   const updateGlyph = useProject((s) => s.updateGlyph);
